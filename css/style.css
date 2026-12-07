@@ -43,6 +43,7 @@
 }
 
 html {
+  scrollbar-gutter: stable both-edges;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
