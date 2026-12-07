@@ -1,50 +1,83 @@
 const VALID_LANGS = ['it', 'en'];
+const EMAIL = 'anthonypepe2004@outlook.com';
+const REPO_COUNT_ENDPOINT = 'https://api.github.com/users/apepe04';
 
 let currentLang = 'it';
-let allRepos = [];
-let activeFilter = 'all';
+let activeTrack = 'all';
 let searchQuery = '';
-
 let revealObserver = null;
+let filterTimer = null;
+let searchTimer = null;
+let toastTimer = null;
+let lastArchTrigger = null;
 
 const translations = {
   it: {
     page_title: 'Antonio Pepe · Ingegnere Informatico',
+    page_description:
+      'Antonio Pepe, ingegnere informatico e studente magistrale in AI & Data Engineering all’Università di Pisa. Sistemi in produzione, automazioni AI e applicazioni web.',
+    skip_link: 'Vai al contenuto',
     nav_projects: 'Progetti',
     nav_experience: 'Esperienze',
     nav_education: 'Formazione',
     nav_skills: 'Competenze',
     nav_contact: 'Contatti',
+    nav_label: 'Navigazione principale',
+    menu_label: 'Menu',
+    lang_label: 'Lingua',
 
-    hero_repos_label: 'GitHub Repos',
     hero_role: 'Ingegnere Informatico · AI & Data Engineering all’Università di Pisa',
-    hero_summary: 'Soluzioni AI, sistemi distribuiti, applicazioni web.',
+    hero_summary:
+      'Progetto e metto in produzione software per l’industria: gestionali, automazioni AI e servizi web.',
     btn_contact: 'Contattami',
-    btn_view_project: 'Vedi progetto →',
+    hero_repos_label: 'GitHub',
+    hero_socials_label: 'Link rapidi',
+    tech_label: 'Tecnologie principali',
 
     projects_title: 'Progetti',
     projects_intro:
-      'Repository open source su protocolli di rete, applicazioni web, mobile e machine learning.',
+      'Sistemi in produzione, ricerca applicata e progetti open source. Ogni scheda apre il codice o lo schema di architettura.',
+    filter_group: 'Filtra i progetti',
     filter_all: 'Tutti',
+    filter_production: 'Produzione',
+    filter_ai: 'AI & Dati',
+    filter_systems: 'Sistemi',
     search_placeholder: 'Cerca progetto…',
+    search_aria: 'Cerca progetto',
     no_projects_found: 'Nessun progetto trovato.',
-    no_description: 'Repository software su GitHub.',
 
-    repo_http3_title: 'HTTP/3 su IoT',
-    repo_http3:
+    track_production: 'Produzione',
+    track_ai: 'AI & Dati',
+    track_systems: 'Sistemi',
+    private_label: 'Privato',
+    btn_repo: 'Apri repository',
+    btn_live_site: 'Sito live',
+    btn_architecture: 'Architettura',
+
+    proj_petruzzi_title: 'PetruzziManager',
+    proj_petruzzi_desc:
+      'Gestionale e portale B2B per Caseificio Petruzzi. Gli ordini arrivano da WhatsApp ed email, un parser LLM li trasforma in righe d’ordine, le dashboard di produzione si aggiornano via SSE e i dati restano allineati con l’ERP Passepartout Mexal.',
+    proj_noji_title: 'NoJI',
+    proj_noji_desc:
+      'Piattaforma di recruiting con un’unica API di candidatura e tre database specializzati: MongoDB per profili e CV, Neo4j per il grafo di competenze e candidati, Redis per sessioni e cache delle query.',
+    proj_http3_title: 'HTTP/3 su IoT',
+    proj_http3_desc:
       'Tesi triennale: misura del consumo energetico di HTTP/3 (Quiche, OpenSSL, Ngtcp2) su Raspberry Pi 3B+ con Otii Arc e analisi in Python.',
-    repo_heartmusic:
+    proj_gpai_title: 'General Purpose AI',
+    proj_gpai_desc:
+      'Web app in JavaScript che usa un modello AI per trovare servizi e soluzioni pratiche ai problemi di casa: dal termosifone rotto a chi chiamare.',
+    proj_heartmusic_desc:
       'App Android che legge battito cardiaco (Wear OS) e segnale EEG per suggerire playlist. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
-    repo_smarthealth:
+    proj_smarthealth_desc:
       'Monitoraggio remoto di battito e saturazione O₂ con sensori Contiki-NG via CoAP, backend Python su MySQL e interfaccia Tkinter.',
-    repo_gpai_title: 'General Purpose AI',
-    repo_gpai:
-      'Applicazione web JavaScript con AI per individuare servizi e soluzioni pratiche a problemi domestici quotidiani.',
-    repo_quake:
-      'Pipeline di machine learning in Python per l’analisi e la classificazione di dati sismici.',
-    repo_meetingme_title: 'MeetingMe',
-    repo_meetingme:
-      'Interfaccia web in HTML e CSS per la pianificazione di incontri e sessioni.',
+    proj_meetingme_desc:
+      'Sito vetrina e presentazione commerciale di MeetingMe, hub per standup Scrum che gira interamente in LAN: architettura air-gapped, WebRTC P2P e pagine prezzi.',
+
+    alt_portrait: 'Ritratto di Antonio Pepe',
+    alt_rpi: 'Scheda Raspberry Pi Model B+ vista dall’alto',
+    alt_scope: 'Segnali su schermo di oscilloscopio Tektronix',
+    alt_board: 'Scheda microcontrollore embedded vista dall’alto',
+    alt_basilicata: 'Colline della Basilicata',
 
     exp_title: 'Esperienze',
     exp_intro:
@@ -74,20 +107,17 @@ const translations = {
     edu_hs_title: 'Diploma di Liceo Scientifico · Scienze Applicate',
     edu_hs_sub:
       'I.I.S. G. Peano, Marsiconuovo (PZ) · Sito web per questionari di orientamento',
-
     edu_group_creds: 'Lingue e attestati',
     lang_it_name: 'Italiano',
     lang_it_note: 'Madrelingua in ambito accademico e professionale',
     lang_it_tag: 'Nativo',
     lang_en_name: 'Inglese B2',
-    lang_en_note:
-      'Certificazione Cambridge Assessment English e idoneità Università di Pisa',
+    lang_en_note: 'Certificazione Cambridge Assessment English e idoneità Università di Pisa',
     cert_eipass: 'European Informatics Passport · Competenze informatiche',
     cert_samsung: 'Percorso PCTO su progettazione e sviluppo di app mobile',
     cert_eni: 'Corporate University · Dinamiche d’impresa e settore energetico',
     cert_game_title: 'Gamification e Algoritmi',
-    cert_game_desc:
-      'Progetti PON su pensiero computazionale e progettazione algoritmica',
+    cert_game_desc: 'Progetti PON su pensiero computazionale e progettazione algoritmica',
 
     skills_title: 'Competenze',
     skills_intro:
@@ -100,46 +130,115 @@ const translations = {
     contact_title: 'Contatti',
     contact_intro:
       'Disponibile per collaborazioni tecniche, progetti software e opportunità in ambito AI e Data Engineering.',
+    btn_copy_email: 'Copia email',
+    btn_call: 'Telefono',
+    toast_copied: 'Copiata',
+    social_label: 'Profili',
+    credits_label: 'Foto',
     footer_copy:
-      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) e Pisa. Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679.'
+      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) e Pisa. Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679.',
+
+    arch_close: 'Chiudi',
+    arch_petruzzi_lede:
+      'Come un ordine che arriva su WhatsApp diventa una riga di produzione, senza passare da un foglio di calcolo.',
+    arch_noji_lede:
+      'Profili, CV e competenze hanno forme diverse. Tre database se ne occupano, l’API resta una sola.',
+    arch_http3_lede:
+      'La catena di misura della tesi: carico HTTP/3 sul Raspberry Pi, consumo elettrico letto dall’Otii Arc.',
+    arch_private_note:
+      'Codice e dati restano privati; lo schema mostra i componenti principali.',
+    arch_thesis_note: 'Tesi di laurea triennale. Il codice è pubblico su GitHub.',
+
+    arch_petruzzi_svg_title: 'Schema di architettura di PetruzziManager',
+    arch_petruzzi_n1: 'Ordini in ingresso',
+    arch_petruzzi_n1s: 'WhatsApp · Email',
+    arch_petruzzi_n2: 'Parser ordini',
+    arch_petruzzi_n2s: 'FastAPI · LLM',
+    arch_petruzzi_n3: 'Dati e dashboard',
+    arch_petruzzi_n3s: 'SQLite (WAL) · SSE in tempo reale',
+    arch_petruzzi_n4: 'Sincronizzazione bidirezionale',
+    arch_petruzzi_n4s: 'Portale B2B · ERP Passepartout Mexal',
+
+    arch_noji_svg_title: 'Schema di architettura di NoJI',
+    arch_noji_n1: 'API candidature',
+    arch_noji_n1s: 'FastAPI · REST',
+    arch_noji_g: 'Livello dati poliglotta',
+    arch_noji_m: 'Profili e CV',
+    arch_noji_n: 'Competenze e candidati',
+    arch_noji_r: 'Sessioni e cache delle query',
+
+    arch_http3_svg_title: 'Schema di architettura del benchmark HTTP/3',
+    arch_http3_n1: 'Generatore di carico',
+    arch_http3_n1s: 'Python · richieste HTTP/3',
+    arch_http3_n2s: 'OpenSSL · Quiche · ngtcp2',
+    arch_http3_n3s: 'Profilazione hardware dei consumi'
   },
   en: {
     page_title: 'Antonio Pepe · Computer Engineer',
+    page_description:
+      'Antonio Pepe, computer engineer and MSc student in AI & Data Engineering at the University of Pisa. Production systems, AI automation and web applications.',
+    skip_link: 'Skip to content',
     nav_projects: 'Projects',
     nav_experience: 'Experience',
     nav_education: 'Education',
     nav_skills: 'Skills',
     nav_contact: 'Contact',
+    nav_label: 'Main navigation',
+    menu_label: 'Menu',
+    lang_label: 'Language',
 
-    hero_repos_label: 'GitHub Repos',
     hero_role: 'Computer Engineer · M.Sc. in AI & Data Engineering at the University of Pisa',
-    hero_summary: 'AI solutions, distributed systems, web applications.',
+    hero_summary:
+      'I design and ship software for industry: management platforms, AI automation and web services.',
     btn_contact: 'Contact me',
-    btn_view_project: 'View project →',
+    hero_repos_label: 'GitHub',
+    hero_socials_label: 'Quick links',
+    tech_label: 'Main technologies',
 
     projects_title: 'Projects',
     projects_intro:
-      'Open-source repositories covering network protocols, web and mobile apps, and machine learning.',
+      'Production systems, applied research and open-source projects. Each card opens the code or the architecture diagram.',
+    filter_group: 'Filter projects',
     filter_all: 'All',
+    filter_production: 'Production',
+    filter_ai: 'AI & Data',
+    filter_systems: 'Systems',
     search_placeholder: 'Search projects…',
+    search_aria: 'Search projects',
     no_projects_found: 'No projects found.',
-    no_description: 'Open-source repository on GitHub.',
 
-    repo_http3_title: 'HTTP/3 on IoT',
-    repo_http3:
+    track_production: 'Production',
+    track_ai: 'AI & Data',
+    track_systems: 'Systems',
+    private_label: 'Private',
+    btn_repo: 'Open repository',
+    btn_live_site: 'Live site',
+    btn_architecture: 'Architecture',
+
+    proj_petruzzi_title: 'PetruzziManager',
+    proj_petruzzi_desc:
+      'Management platform and B2B portal for Caseificio Petruzzi. Orders arrive from WhatsApp and email, an LLM parser turns them into order lines, production dashboards update over SSE, and data stays in sync with the Passepartout Mexal ERP.',
+    proj_noji_title: 'NoJI',
+    proj_noji_desc:
+      'Recruiting platform with a single application API and three specialised databases: MongoDB for profiles and resumes, Neo4j for the skill and candidate graph, Redis for sessions and query caching.',
+    proj_http3_title: 'HTTP/3 on IoT',
+    proj_http3_desc:
       "Bachelor's thesis: energy consumption benchmarks of HTTP/3 (Quiche, OpenSSL, Ngtcp2) on Raspberry Pi 3B+ using Otii Arc and Python analysis.",
-    repo_heartmusic:
+    proj_gpai_title: 'General Purpose AI',
+    proj_gpai_desc:
+      'JavaScript web app that uses an AI model to turn household problems into practical services and fixes: from a broken radiator to who to call.',
+    proj_heartmusic_desc:
       'Android app reading heart rate (Wear OS) and EEG signals to recommend playlists. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
-    repo_smarthealth:
+    proj_smarthealth_desc:
       'Remote heart rate and O₂ monitoring using Contiki-NG sensors over CoAP, a Python and MySQL backend, and a Tkinter monitor.',
-    repo_gpai_title: 'General Purpose AI',
-    repo_gpai:
-      'JavaScript web app using AI to match everyday household problems with practical guidance and services.',
-    repo_quake:
-      'Python machine learning pipeline for seismic data analysis and classification.',
-    repo_meetingme_title: 'MeetingMe',
-    repo_meetingme:
-      'HTML and CSS web interface for organizing and scheduling meetings.',
+    proj_meetingme_desc:
+      'Marketing site for MeetingMe, a Scrum standup hub that runs entirely on the local network: air-gapped architecture, peer-to-peer WebRTC and pricing pages.',
+
+    alt_portrait: 'Portrait of Antonio Pepe',
+    alt_rpi: 'Top view of a Raspberry Pi Model B+ circuit board',
+    alt_scope: 'Triangle and square wave signals on a Tektronix oscilloscope screen',
+    alt_board: 'Overhead view of an embedded microcontroller board',
+    alt_basilicata: 'Hills of Basilicata',
 
     exp_title: 'Experience',
     exp_intro:
@@ -170,7 +269,6 @@ const translations = {
     edu_hs_title: 'High School Diploma · Applied Sciences',
     edu_hs_sub:
       'I.I.S. G. Peano, Marsiconuovo (PZ) · Web application for student orientation surveys',
-
     edu_group_creds: 'Languages & certificates',
     lang_it_name: 'Italian',
     lang_it_note: 'Native fluency in academic and professional settings',
@@ -195,100 +293,85 @@ const translations = {
     contact_title: 'Contact',
     contact_intro:
       'Available for technical collaborations, software projects, and AI or Data Engineering roles.',
+    btn_copy_email: 'Copy email',
+    btn_call: 'Phone',
+    toast_copied: 'Copied',
+    social_label: 'Profiles',
+    credits_label: 'Photos',
     footer_copy:
-      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) and Pisa, Italy. Personal data processing authorized under Legislative Decree 196/2003 and GDPR 2016/679.'
+      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) and Pisa, Italy. Personal data processing authorized under Legislative Decree 196/2003 and GDPR 2016/679.',
+
+    arch_close: 'Close',
+    arch_petruzzi_lede:
+      'How an order sent on WhatsApp becomes a production line item without passing through a spreadsheet.',
+    arch_noji_lede:
+      'Profiles, resumes and skills have different shapes. Three databases handle them; the API stays one.',
+    arch_http3_lede:
+      'The measurement chain from the thesis: HTTP/3 load on the Raspberry Pi, power draw read by the Otii Arc.',
+    arch_private_note: 'Code and data stay private; the diagram shows the main components.',
+    arch_thesis_note: "Bachelor's thesis. The code is public on GitHub.",
+
+    arch_petruzzi_svg_title: 'PetruzziManager architecture diagram',
+    arch_petruzzi_n1: 'Order intake',
+    arch_petruzzi_n1s: 'WhatsApp · Email',
+    arch_petruzzi_n2: 'Order parser',
+    arch_petruzzi_n2s: 'FastAPI · LLM',
+    arch_petruzzi_n3: 'Data & dashboards',
+    arch_petruzzi_n3s: 'SQLite (WAL) · real-time SSE',
+    arch_petruzzi_n4: 'Bidirectional sync',
+    arch_petruzzi_n4s: 'B2B portal · Passepartout Mexal ERP',
+
+    arch_noji_svg_title: 'NoJI architecture diagram',
+    arch_noji_n1: 'Application API',
+    arch_noji_n1s: 'FastAPI · REST',
+    arch_noji_g: 'Polyglot data layer',
+    arch_noji_m: 'Profiles & resumes',
+    arch_noji_n: 'Skills & candidate graph',
+    arch_noji_r: 'Sessions & query cache',
+
+    arch_http3_svg_title: 'HTTP/3 benchmark architecture diagram',
+    arch_http3_n1: 'Client load generator',
+    arch_http3_n1s: 'Python · HTTP/3 requests',
+    arch_http3_n2s: 'OpenSSL · Quiche · ngtcp2',
+    arch_http3_n3s: 'Hardware power profiling'
   }
 };
 
-const fallbackRepos = [
-  {
-    name: 'Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3',
-    html_url: 'https://github.com/apepe11/Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3',
-    description: '',
-    language: 'Python'
-  },
-  {
-    name: 'HeartMusic',
-    html_url: 'https://github.com/apepe11/HeartMusic',
-    description: '',
-    language: 'Kotlin'
-  },
-  {
-    name: 'SmartHealth',
-    html_url: 'https://github.com/apepe11/SmartHealth',
-    description: '',
-    language: 'Python'
-  }
-];
+function applyTranslations(root = document) {
+  const dict = translations[currentLang];
 
-const repoMedia = {
-  rpi: {
-    src: 'assets/raspberry-pi-b-top.jpg',
-    width: 1920,
-    height: 1287,
-    altIt: 'Scheda Raspberry Pi Model B+ vista dall’alto',
-    altEn: 'Top view of a Raspberry Pi Model B+ circuit board'
-  },
-  scope: {
-    src: 'assets/triangular-wave-and-square-wave-on-oscilloscope.jpg',
-    width: 1498,
-    height: 1382,
-    altIt: 'Segnali su schermo di oscilloscopio Tektronix',
-    altEn: 'Triangle and square wave signals on a Tektronix oscilloscope screen'
-  },
-  board: {
-    src: 'assets/arduino-uno-board.jpg',
-    width: 1920,
-    height: 1444,
-    altIt: 'Scheda microcontrollore embedded vista dall’alto',
-    altEn: 'Overhead view of an embedded microcontroller board'
-  }
-};
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n')];
+    if (value) el.textContent = value;
+  });
 
-function isHttp3Repo(name) {
-  const n = name.toLowerCase();
-  return n.includes('http3') || n.includes('http-3') || n.includes('http_3') || n.includes('enery');
-}
+  root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-placeholder')];
+    if (value) el.setAttribute('placeholder', value);
+  });
 
-function getRepoMediaSlot(repo) {
-  if (isHttp3Repo(repo.name)) return 'rpi';
-  if (repo.name === 'HeartMusic') return 'scope';
-  if (repo.name === 'SmartHealth') return 'board';
-  return null;
-}
+  root.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-aria-label')];
+    if (value) el.setAttribute('aria-label', value);
+  });
 
-function getRepoTitle(repo) {
-  if (isHttp3Repo(repo.name)) return translations[currentLang].repo_http3_title;
-  if (repo.name === 'General-Purpose-AI') return translations[currentLang].repo_gpai_title;
-  if (repo.name === 'meetingme-site') return translations[currentLang].repo_meetingme_title;
-  return repo.name.replace(/[-_]+/g, ' ');
-}
-
-function getRepoDescription(repo) {
-  if (isHttp3Repo(repo.name)) return translations[currentLang].repo_http3;
-  if (repo.name === 'HeartMusic') return translations[currentLang].repo_heartmusic;
-  if (repo.name === 'SmartHealth') return translations[currentLang].repo_smarthealth;
-  if (repo.name === 'General-Purpose-AI') return translations[currentLang].repo_gpai;
-  if (repo.name === 'HeartQuakeML') return translations[currentLang].repo_quake;
-  if (repo.name === 'meetingme-site') return translations[currentLang].repo_meetingme;
-  return repo.description || translations[currentLang].no_description;
+  root.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-alt')];
+    if (value) el.setAttribute('alt', value);
+  });
 }
 
 function setLang(lang, persist = true) {
   const next = VALID_LANGS.includes(lang) ? lang : 'it';
+  const dict = translations[next];
   currentLang = next;
   document.documentElement.lang = next;
-  document.title = translations[next].page_title;
+  document.title = dict.page_title;
 
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.getAttribute('data-i18n');
-    if (translations[next][key]) el.textContent = translations[next][key];
-  });
+  const description = document.getElementById('meta-description');
+  if (description) description.setAttribute('content', dict.page_description);
 
-  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    if (translations[next][key]) el.setAttribute('placeholder', translations[next][key]);
-  });
+  applyTranslations(document);
 
   document.querySelectorAll('[data-lang]').forEach((btn) => {
     const active = btn.dataset.lang === next;
@@ -302,161 +385,187 @@ function setLang(lang, persist = true) {
     } catch {}
   }
 
-  renderRepos(activeFilter, searchQuery, false);
+  if (activeTrack !== 'all' || searchQuery) applyFilters(false);
 }
 
 window.setLang = setLang;
 
-function createRepoCard(repo, index, animateEnter) {
-  const card = document.createElement('article');
-  card.className = animateEnter ? 'project-card is-entering' : 'project-card';
-  if (animateEnter) {
-    card.style.animationDelay = `${Math.min(index * 45, 220)}ms`;
+function projectMatches(card) {
+  if (activeTrack !== 'all' && card.dataset.track !== activeTrack) return false;
+
+  if (searchQuery) {
+    const haystack = `${card.textContent} ${card.dataset.search || ''}`.toLowerCase();
+    return searchQuery
+      .split(/\s+/)
+      .filter(Boolean)
+      .every((term) => haystack.includes(term));
   }
 
-  const link = document.createElement('a');
-  link.className = 'project-card-link';
-  link.href = repo.html_url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-
-  const mediaKey = getRepoMediaSlot(repo);
-  if (mediaKey && repoMedia[mediaKey]) {
-    const asset = repoMedia[mediaKey];
-    const mediaWrap = document.createElement('div');
-    mediaWrap.className = 'project-media';
-
-    const img = document.createElement('img');
-    img.src = asset.src;
-    img.width = asset.width;
-    img.height = asset.height;
-    img.alt = currentLang === 'it' ? asset.altIt : asset.altEn;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-
-    mediaWrap.appendChild(img);
-    link.appendChild(mediaWrap);
-  }
-
-  const body = document.createElement('div');
-  body.className = 'project-body';
-
-  const head = document.createElement('div');
-  head.className = 'project-head';
-
-  const title = document.createElement('h3');
-  title.className = 'project-title';
-  title.textContent = getRepoTitle(repo);
-
-  const lang = document.createElement('span');
-  lang.className = 'project-lang';
-  lang.textContent = repo.name === 'SmartHealth' ? 'C · Python' : repo.language || 'Code';
-
-  head.append(title, lang);
-
-  const desc = document.createElement('p');
-  desc.className = 'project-desc';
-  desc.textContent = getRepoDescription(repo);
-
-  const cta = document.createElement('span');
-  cta.className = 'project-cta';
-  cta.textContent = translations[currentLang].btn_view_project;
-
-  body.append(head, desc, cta);
-  link.appendChild(body);
-  card.appendChild(link);
-  return card;
+  return true;
 }
 
-function renderRepos(filterLang = 'all', searchTxt = '', animateEnter = true) {
-  const container = document.getElementById('repos-container');
-  if (!container) return;
+function applyFilters(animate = true) {
+  const grid = document.getElementById('projects-grid');
+  const empty = document.getElementById('projects-empty');
+  if (!grid) return;
 
-  let filtered = allRepos;
+  const cards = Array.from(grid.querySelectorAll('.project-card'));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shouldAnimate = animate && !reduceMotion;
 
-  if (filterLang !== 'all') {
-    filtered = filtered.filter((repo) => {
-      if (filterLang === 'C') {
-        return repo.language === 'C' || repo.language === 'C++' || repo.name === 'SmartHealth';
+  clearTimeout(filterTimer);
+
+  const commit = () => {
+    cards.forEach((card) => {
+      const visible = projectMatches(card);
+      card.hidden = !visible;
+      card.classList.remove('is-filtering-out', 'is-filtering-in');
+
+      if (visible) {
+        // A filtered-in card must never wait on a scroll observer.
+        if (card.hasAttribute('data-reveal') && !card.classList.contains('is-in')) {
+          card.classList.add('is-in');
+        }
+        if (revealObserver) revealObserver.unobserve(card);
       }
-      return repo.language === filterLang;
     });
-  }
 
-  const query = searchTxt.trim().toLowerCase();
-  if (query) {
-    filtered = filtered.filter(
-      (repo) =>
-        repo.name.toLowerCase().includes(query) ||
-        getRepoTitle(repo).toLowerCase().includes(query) ||
-        getRepoDescription(repo).toLowerCase().includes(query)
-    );
-  }
+    const visibleCards = cards.filter((card) => !card.hidden);
 
-  container.replaceChildren();
+    if (shouldAnimate) {
+      visibleCards.forEach((card, index) => {
+        card.style.setProperty('--fd', `${Math.min(index * 45, 220)}ms`);
+        card.classList.add('is-filtering-in');
+      });
+    }
 
-  if (filtered.length === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'projects-empty';
-    empty.textContent = translations[currentLang].no_projects_found;
-    container.appendChild(empty);
+    if (empty) empty.hidden = visibleCards.length > 0;
+  };
+
+  if (!shouldAnimate) {
+    commit();
     return;
   }
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  filtered.forEach((repo, idx) => {
-    const card = createRepoCard(repo, idx, animateEnter && !reduceMotion);
-    if (!animateEnter && revealObserver) {
-      card.setAttribute('data-reveal', '');
-      card.style.setProperty('--d', `${Math.min(idx * 65, 260)}ms`);
-      revealObserver.observe(card);
-    }
-    container.appendChild(card);
+  cards.forEach((card) => card.classList.add('is-filtering-out'));
+  filterTimer = setTimeout(commit, 160);
+}
+
+function initFilters() {
+  const buttons = document.querySelectorAll('[data-track-filter]');
+  const searchInput = document.getElementById('repo-search');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTrack = btn.dataset.trackFilter || 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      applyFilters(true);
+    });
+  });
+
+  searchInput?.addEventListener('input', (event) => {
+    const value = event.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchQuery = value.trim().toLowerCase();
+      applyFilters(true);
+    }, 140);
+  });
+
+  // A filter left active when the page loads (back/forward cache) is re-applied.
+  if (activeTrack !== 'all') applyFilters(false);
+}
+
+function openArchitecture(key, trigger) {
+  const dialog = document.getElementById('arch-dialog');
+  if (!dialog) return;
+
+  const panels = dialog.querySelectorAll('[data-arch-panel]');
+  let activePanel = null;
+
+  panels.forEach((panel) => {
+    const match = panel.dataset.archPanel === key;
+    panel.hidden = !match;
+    if (match) activePanel = panel;
+  });
+
+  const title = activePanel?.querySelector('.arch-title');
+  if (title?.id) dialog.setAttribute('aria-labelledby', title.id);
+  else dialog.removeAttribute('aria-labelledby');
+
+  lastArchTrigger = trigger || null;
+
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+}
+
+function initArchitecture() {
+  const dialog = document.getElementById('arch-dialog');
+  if (!dialog) return;
+
+  document.querySelectorAll('[data-arch]').forEach((btn) => {
+    btn.addEventListener('click', () => openArchitecture(btn.dataset.arch, btn));
+  });
+
+  const close = () => {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  };
+
+  document.getElementById('arch-close')?.addEventListener('click', close);
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+
+  dialog.addEventListener('close', () => {
+    lastArchTrigger?.focus();
   });
 }
 
-async function loadGitHubStats() {
-  const countEl = document.getElementById('github-repos-count');
-  if (!countEl) return;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
 
-  try {
-    const res = await fetch('https://api.github.com/users/apepe11');
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.public_repos === 'number') {
-        countEl.textContent = String(data.public_repos);
-      }
-    }
-  } catch {
-    // Keep clean HTML fallback count when offline or rate-limited.
-  }
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
 }
 
-async function loadGitHubRepos() {
+async function copyEmail() {
+  let copied = false;
+
   try {
-    const res = await fetch('https://api.github.com/users/apepe11/repos?sort=pushed&per_page=100');
-    if (res.ok) {
-      const data = await res.json();
-      const priority = {
-        'Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3': 1,
-        HeartMusic: 2,
-        SmartHealth: 3,
-        'General-Purpose-AI': 4,
-        HeartQuakeML: 5,
-        'meetingme-site': 6
-      };
-      const clean = data
-        .filter((r) => !r.fork && r.name !== 'apepe11.github.io' && r.name !== 'apepe11')
-        .sort((a, b) => (priority[a.name] || 99) - (priority[b.name] || 99));
-      if (clean.length > 0) {
-        allRepos = clean;
-      }
-    }
+    await navigator.clipboard.writeText(EMAIL);
+    copied = true;
   } catch {
-    // Fallback repositories remain active when offline or rate-limited.
+    try {
+      const field = document.createElement('textarea');
+      field.value = EMAIL;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.top = '-1000px';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      copied = document.execCommand('copy');
+      field.remove();
+    } catch {
+      copied = false;
+    }
   }
 
-  renderRepos(activeFilter, searchQuery, false);
+  if (copied) showToast(translations[currentLang].toast_copied);
+}
+
+function initCopyEmail() {
+  document.getElementById('copy-email')?.addEventListener('click', copyEmail);
 }
 
 function initControls() {
@@ -480,29 +589,17 @@ function initControls() {
     link.addEventListener('click', closeMenu);
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
   });
 
   document.querySelectorAll('[data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
   });
 
-  const searchInput = document.getElementById('repo-search');
-  searchInput?.addEventListener('input', (e) => {
-    searchQuery = e.target.value;
-    renderRepos(activeFilter, searchQuery, true);
-  });
-
-  const filterBtns = document.querySelectorAll('#repo-filters .chip-btn');
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      activeFilter = btn.getAttribute('data-filter') || 'all';
-      renderRepos(activeFilter, searchQuery, true);
-    });
-  });
+  initFilters();
+  initArchitecture();
+  initCopyEmail();
 }
 
 function initMotion() {
@@ -548,17 +645,33 @@ function initMotion() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  allRepos = fallbackRepos;
+async function loadGitHubStats() {
+  const countEl = document.getElementById('github-repos-count');
+  if (!countEl) return;
 
+  try {
+    const res = await fetch(REPO_COUNT_ENDPOINT, {
+      headers: { Accept: 'application/vnd.github+json' }
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+    if (Number.isInteger(data.public_repos)) {
+      countEl.textContent = String(data.public_repos);
+    }
+  } catch {
+    // Keep the static fallback count when offline or rate-limited.
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
   let savedLang = 'it';
   try {
     savedLang = localStorage.getItem('apepe-lang') || 'it';
   } catch {}
 
-  initMotion();
   setLang(savedLang, false);
+  initMotion();
   initControls();
   loadGitHubStats();
-  loadGitHubRepos();
 });
