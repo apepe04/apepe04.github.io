@@ -1,675 +1,434 @@
-
+const VALID_LANGS = ['it', 'en'];
 
 let currentLang = 'it';
 let allRepos = [];
 let activeFilter = 'all';
 let searchQuery = '';
 
+let revealObserver = null;
+
 const translations = {
   it: {
-    nav_about: "About",
-    nav_now: "Now",
-    nav_skills: "Skills",
-    nav_education: "Formazione",
-    nav_repo: "GitHub Repo",
-    nav_contact: "Contatti",
-    
-    hero_tag: "Ingegnere Informatico · AI & Data Engineering",
-    hero_typed_fallback: "Ingegneria Informatica @ UniPi",
-    hero_subtitle: "Laureato in Ingegneria Informatica all'Università di Pisa, attualmente sto frequentando il corso magistrale in <strong>Artificial Intelligence &amp; Data Engineering</strong>. Appassionato di innovazione tecnologica, AI e sistemi distribuiti.",
-    btn_contact_me: "Contattami",
-    btn_view_work: "Vedi Progetti",
-    hero_born: "Nato il 13/04/2004",
-    hero_scroll: "Scorri",
-    
-    about_label: "Chi sono",
-    about_title: "Profilo Professionale",
-    about_p1: "Laureato in <strong>Ingegneria Informatica</strong> presso l'Università di Pisa, ho sviluppato solide competenze nello sviluppo software, architetture cloud e sistemi di gestione dati.",
-    about_p2: "Attualmente sto approfondendo la mia specializzazione nel corso magistrale in <strong>Artificial Intelligence and Data Engineering (AIDE)</strong> presso lo stesso Ateneo, con focus su intelligenza artificiale, analisi avanzata dei dati e sistemi software complessi.",
-    about_p3: "Unisco una profonda passione per l'<strong>innovazione tecnologica</strong> ad eccellenti capacità di problem solving e una forte attitudine al lavoro di squadra, maturate sia in contesti progettuali complessi che in esperienze dinamiche sul campo.",
-    
-    stat_degree: "Percorso Magistrale",
-    stat_degree_val: "AIDE",
-    stat_cfu: "Sviluppo Software",
-    stat_cfu_val: "3+ Anni",
-    stat_english: "Cambridge English",
-    stat_passion: "Passione AI & IoT",
-    
-    skill_ai: "Intelligenza Artificiale",
-    skill_prog: "Linguaggi",
-    skill_algo: "Algoritmi & ASD",
-    skill_net: "Reti Informatiche",
-    skill_iot: "IoT & Sistemi Embedded",
-    skill_iot_net: "Reti IoT",
-    skill_protocols: "Protocolli di Rete",
-    skill_tools: "Strumenti & OS",
-    skill_media: "Produzione Multimediale",
-    
-    edu_label: "Formazione",
-    edu_title: "Percorso Accademico",
-    edu_master_date: "Mar 2026 — In corso",
-    edu_master_title: "Laurea Magistrale in AI &amp; Data Engineering",
-    edu_master_sub: "Università di Pisa · AIDE",
-    edu_master_body: "Specializzazione focalizzata su intelligenza artificiale, analisi avanzata dei dati e sistemi software complessi. Percorso d'eccellenza che combina le più recenti tecnologie AI con solide basi ingegneristiche.",
-    badge_ongoing: "In corso",
-    edu_bach_date: "Ott 2022 — Apr 2026",
-    edu_bach_title: "Laurea Triennale in Ingegneria Informatica (L-8)",
-    edu_bach_sub: "Università di Pisa",
-    edu_bach_body: "Eccellente background quantitativo e tecnologico, con menzione speciale per gli esami ad alto impatto analitico e progettuale. <strong>Tesi:</strong> valutazione del consumo energetico di diverse implementazioni del protocollo HTTP/3 su dispositivi IoT (Raspberry Pi 3B+).",
-    badge_thesis: "Tesi: HTTP/3 su IoT",
-    edu_hs_title: "Diploma di Liceo Scientifico — Scienze Applicate",
-    edu_hs_body: "Percorso scientifico con orientamento tecnico-applicativo, base solida per gli studi ingegneristici successivi. Per la tesi di maturità ho sviluppato un sito web per la somministrazione di questionari d'orientamento.",
-    
-    repo_title: "I Miei Progetti GitHub",
-    search_placeholder: "Cerca progetto...",
-    filter_all: "Tutti",
-    no_projects_found: "Nessun progetto trovato.",
-    
-    cert_label: "Certificazioni",
-    cert_title: "Corsi &amp; Certificazioni",
-    cert_cambridge: "Cambridge Assessment English · Punteggio 158/160 · conseguita nel 2021",
-    cert_eipass: "European Informatics Passport — Certificazione delle competenze informatiche primarie, conseguita nel 2021",
-    cert_samsung: "PCTO in collaborazione con Samsung, focalizzato sul design e sviluppo di app mobile (71 ore, 2020-2021)",
-    cert_eni: "Corporate University · Percorso formativo PCTO sulle dinamiche di impresa ed energetiche (2020-2021)",
-    cert_game_title: "Gamification &amp; Algoritmi",
-    cert_game_desc: "Progetti PON focalizzati sul pensiero computazionale applicato e progettazione algoritmica (120 ore, 2019-2021)",
-    
-    exp_label: "Esperienze",
-    exp_title: "Esperienze Lavorative",
-    exp_dev_job: "Sviluppo gestionale con AI",
-    exp_dev_where: "Caseificio Petruzzi Andrea S.r.l.",
-    exp_dev_desc: "Progettazione e sviluppo di un software gestionale full-stack realizzato con <strong>React</strong> e <strong>SQLite</strong>. Il sistema integra le API di <strong>Google Gemini</strong> per l'analisi intelligente e l'estrazione automatica dei dati degli ordini, interfacciandosi con <strong>Evolution API</strong> per la gestione e ricezione automatizzata delle comunicazioni via WhatsApp.",
-    exp_job: "Bagnino di Salvataggio",
-    exp_where: "Hotel Kiris (SA.TRO S.R.L.) · Viggiano · Stagioni Estive 2021–2025",
-    exp_desc: "Brevetto ufficiale della Società Nazionale di Salvamento con abilitazione <strong>BLS-AED</strong> (Rianimazione e Defibrillazione). Esperienza fondamentale per lo sviluppo di competenze relazionali e critiche: gestione avanzata dello stress, tempestività decisionale in situazioni d'emergenza, vigilanza attiva e alto senso di responsabilità.",
-    badge_bls: "BLS-AED Certificato",
-    badge_emerg: "Gestione Emergenze",
-    badge_order_analysis: "Analisi Ordini AI",
-    
-    lang_label: "Lingue",
-    lang_title: "Competenze Linguistiche",
-    lang_it_lvl: "Madrelingua",
-    lang_it_note: "Lingua madre utilizzata in ambito professionale, accademico e relazionale.",
-    lang_en_note: "Cambridge Assessment English · Punteggio 158/160 (2021)<br>Idoneità linguistica accademica conseguita presso l'Università di Pisa (2023).",
-    
-    footer_title: "Hai un progetto in mente?",
-    footer_copy: "© 2026 Antonio Pepe · Tutti i diritti riservati · <br><em>Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679</em>",
+    page_title: 'Antonio Pepe · Ingegnere Informatico',
+    nav_projects: 'Progetti',
+    nav_experience: 'Esperienze',
+    nav_education: 'Formazione',
+    nav_skills: 'Competenze',
+    nav_contact: 'Contatti',
 
-    repo1_desc: "Progetto di tesi triennale. Misura il consumo energetico del protocollo HTTP/3 nelle tre implementazioni principali — <strong>Quiche, OpenSSL e Ngtcp2</strong> — su dispositivi IoT (Raspberry Pi 3B+), con automazione via Otii Arc e analisi statistica in Python.",
-    repo2_desc: "App Android che unisce musica e benessere emotivo. Monitora il battito cardiaco tramite smartwatch (Wear OS) e dispositivo EEG per suggerire playlist personalizzate in base allo stato d'umore. Stack: <strong>Kotlin + Jetpack Compose, Flask, PostgreSQL, Docker</strong>.",
-    repo3_desc: "Sistema integrato di monitoraggio remoto della salute per l'esame di IoT. Nodi sensori <strong>Contiki-NG</strong> raccolgono frequenza cardiaca e saturazione O₂ via CoAP, un backend Python salva su MySQL e una dashboard Tkinter mostra i dati in tempo reale.",
+    hero_repos_label: 'GitHub Repos',
+    hero_role: 'Ingegnere Informatico · AI & Data Engineering all’Università di Pisa',
+    hero_summary: 'Soluzioni AI, sistemi distribuiti, applicazioni web.',
+    btn_contact: 'Contattami',
+    btn_view_project: 'Vedi progetto →',
 
-    now_label: "Focus Attuale",
-    now_title: "Cosa sto facendo ora / Now",
-    now_status: "In attività · Laurea Magistrale @ UniPi",
-    now_study_title: "Formazione Magistrale",
-    now_study_desc: "Laurea Magistrale in <strong>Artificial Intelligence &amp; Data Engineering (AIDE)</strong> all'Università di Pisa. Approfondimento su Cloud Computing, Big Data (Spark, Hadoop), architetture neurali e sistemi distribuiti.",
-    now_dev_title: "Sviluppo &amp; AI Applicata",
-    now_dev_desc: "Sviluppo di applicazioni con <strong>React, SQLite</strong> e integrazione avanzata di modelli multimodali <strong>Google Gemini</strong> e automazione flussi via <strong>Evolution API</strong>.",
-    now_explore_title: "Ricerca &amp; Protocolli",
-    now_explore_desc: "Studio e benchmarking su protocolli di rete di nuova generazione (HTTP/3, QUIC) su dispositivi embedded e simulazione di reti di sensori IoT con Cooja e Contiki-NG.",
-    now_location_title: "Posizione &amp; Opportunità",
-    now_location_desc: "Pisa / Basilicata · Aperto a collaborazioni tecniche stimolanti, progetti innovativi e opportunità professionali in ambito AI &amp; Software Engineering (in sede o da remoto).",
+    projects_title: 'Progetti',
+    projects_intro:
+      'Repository open source su protocolli di rete, applicazioni web, mobile e machine learning.',
+    filter_all: 'Tutti',
+    search_placeholder: 'Cerca progetto…',
+    no_projects_found: 'Nessun progetto trovato.',
+    no_description: 'Repository software su GitHub.',
 
-    gh_live_label: "Attività Live",
-    gh_activity_title: "Contributi GitHub &amp; Statistiche",
-    gh_stat_repos: "Repository Pubbliche",
-    gh_stat_followers: "Follower",
-    gh_stat_top_lang: "Linguaggi Principali",
-    gh_stat_stars: "Stelle Totali"
+    repo_http3_title: 'HTTP/3 su IoT',
+    repo_http3:
+      'Tesi triennale: misura del consumo energetico di HTTP/3 (Quiche, OpenSSL, Ngtcp2) su Raspberry Pi 3B+ con Otii Arc e analisi in Python.',
+    repo_heartmusic:
+      'App Android che legge battito cardiaco (Wear OS) e segnale EEG per suggerire playlist. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
+    repo_smarthealth:
+      'Monitoraggio remoto di battito e saturazione O₂ con sensori Contiki-NG via CoAP, backend Python su MySQL e interfaccia Tkinter.',
+    repo_gpai_title: 'General Purpose AI',
+    repo_gpai:
+      'Applicazione web JavaScript con AI per individuare servizi e soluzioni pratiche a problemi domestici quotidiani.',
+    repo_quake:
+      'Pipeline di machine learning in Python per l’analisi e la classificazione di dati sismici.',
+    repo_meetingme_title: 'MeetingMe',
+    repo_meetingme:
+      'Interfaccia web in HTML e CSS per la pianificazione di incontri e sessioni.',
+
+    exp_title: 'Esperienze',
+    exp_intro:
+      'Software gestionale in produzione e cinque stagioni di servizio certificato in Basilicata.',
+    exp_plate_caption:
+      'Paterno di Lucania e Val d’Agri, Basilicata · territorio in cui si sono svolti entrambi gli incarichi.',
+    exp_dev_job: 'Gestionale Caseificio Petruzzi',
+    exp_dev_period: 'Piattaforma full-stack & B2B',
+    exp_dev_desc:
+      'Piattaforma gestionale full-stack e portale clienti B2B (caseificiopetruzzi.com) con acquisizione automatica degli ordini da WhatsApp AI (parsing LLM) ed email. Include dashboard operative per produzione e confezionamento, direzione e autisti, aggiornamenti in tempo reale via SSE e sincronizzazione cloud bidirezionale con Passepartout Mexal ERP.',
+    exp_life_job: 'Bagnino BLS-AED',
+    exp_life_period: 'Estati 2021–2025',
+    exp_life_desc:
+      'Sorveglianza e sicurezza in piscina con brevetto della Società Nazionale di Salvamento e abilitazione alla rianimazione cardiopolmonare BLS-AED.',
+    tag_sns: 'Società Nazionale di Salvamento',
+
+    edu_title: 'Formazione e titoli',
+    edu_intro:
+      'Studi ingegneristici all’Università di Pisa, competenze linguistiche e attestati tecnici.',
+    edu_group_academic: 'Percorso accademico',
+    edu_master_title: 'Laurea Magistrale in AI & Data Engineering',
+    edu_master_sub: 'Università di Pisa (AIDE) · Machine learning, Big Data e sistemi distribuiti',
+    edu_master_date: '2026–oggi',
+    edu_bach_title: 'Laurea Triennale in Ingegneria Informatica (L\u20118)',
+    edu_bach_sub:
+      'Università di Pisa · Tesi sul consumo energetico di HTTP/3 su Raspberry Pi 3B+',
+    edu_hs_title: 'Diploma di Liceo Scientifico · Scienze Applicate',
+    edu_hs_sub:
+      'I.I.S. G. Peano, Marsiconuovo (PZ) · Sito web per questionari di orientamento',
+
+    edu_group_creds: 'Lingue e attestati',
+    lang_it_name: 'Italiano',
+    lang_it_note: 'Madrelingua in ambito accademico e professionale',
+    lang_it_tag: 'Nativo',
+    lang_en_name: 'Inglese B2',
+    lang_en_note:
+      'Certificazione Cambridge Assessment English e idoneità Università di Pisa',
+    cert_eipass: 'European Informatics Passport · Competenze informatiche',
+    cert_samsung: 'Percorso PCTO su progettazione e sviluppo di app mobile',
+    cert_eni: 'Corporate University · Dinamiche d’impresa e settore energetico',
+    cert_game_title: 'Gamification e Algoritmi',
+    cert_game_desc:
+      'Progetti PON su pensiero computazionale e progettazione algoritmica',
+
+    skills_title: 'Competenze',
+    skills_intro:
+      'Linguaggi, database, framework e strumenti utilizzati in produzione e nei progetti universitari.',
+    skill_prog: 'Linguaggi',
+    skill_ai_web: 'AI, Backend & Web',
+    skill_db: 'Database',
+    skill_infra: 'Infrastruttura & Strumenti',
+
+    contact_title: 'Contatti',
+    contact_intro:
+      'Disponibile per collaborazioni tecniche, progetti software e opportunità in ambito AI e Data Engineering.',
+    footer_copy:
+      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) e Pisa. Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679.'
   },
   en: {
-    nav_about: "About",
-    nav_now: "Now",
-    nav_skills: "Skills",
-    nav_education: "Education",
-    nav_repo: "GitHub Repos",
-    nav_contact: "Contact",
-    
-    hero_tag: "Computer Engineer · AI & Data Engineering",
-    hero_typed_fallback: "Computer Engineering @ UniPi",
-    hero_subtitle: "Graduated in Computer Engineering at the University of Pisa, currently attending the Master's Degree in <strong>Artificial Intelligence &amp; Data Engineering</strong>. Passionate about technological innovation, AI, and distributed systems.",
-    btn_contact_me: "Contact Me",
-    btn_view_work: "View Projects",
-    hero_born: "Born on 04/13/2004",
-    hero_scroll: "Scroll",
-    
-    about_label: "About Me",
-    about_title: "Professional Profile",
-    about_p1: "Graduated in <strong>Computer Engineering</strong> from the University of Pisa, I have developed solid skills in software development, cloud architectures, and data management systems.",
-    about_p2: "I am currently specializing through a Master's degree in <strong>Artificial Intelligence and Data Engineering (AIDE)</strong> at the same University, focusing on AI, advanced data analysis, and complex software systems.",
-    about_p3: "I combine a deep passion for <strong>technological innovation</strong> with excellent problem-solving skills and a strong aptitude for teamwork, gained both in complex project environments and dynamic hands-on experiences.",
-    
-    stat_degree: "Master's Course",
-    stat_degree_val: "AIDE",
-    stat_cfu: "Software Dev",
-    stat_cfu_val: "3+ Years",
-    stat_english: "Cambridge English",
-    stat_passion: "AI & IoT Passion",
-    
-    skill_ai: "Artificial Intelligence",
-    skill_prog: "Languages",
-    skill_algo: "Algorithms & DS",
-    skill_net: "Computer Networks",
-    skill_iot: "IoT & Embedded Systems",
-    skill_iot_net: "IoT Networks",
-    skill_protocols: "Network Protocols",
-    skill_tools: "Tools & OS",
-    skill_media: "Multimedia Production",
-    
-    edu_label: "Education",
-    edu_title: "Academic Background",
-    edu_master_date: "Mar 2026 — Ongoing",
-    edu_master_title: "Master's Degree in AI &amp; Data Engineering",
-    edu_master_sub: "University of Pisa · AIDE",
-    edu_master_body: "Specialization focusing on artificial intelligence, advanced data analysis, and complex software systems. A program of excellence combining the latest AI technologies with a solid engineering foundation.",
-    badge_ongoing: "Ongoing",
-    edu_bach_date: "Oct 2022 — Apr 2026",
-    edu_bach_title: "Bachelor's Degree in Computer Engineering (L-8)",
-    edu_bach_sub: "University of Pisa",
-    edu_bach_body: "Excellent quantitative and technological background, with special mention for exams with high analytical and design impact. <strong>Thesis:</strong> Energy consumption evaluation of different HTTP/3 protocol implementations on IoT devices (Raspberry Pi 3B+).",
-    badge_thesis: "Thesis: HTTP/3 on IoT",
-    edu_hs_title: "High School Diploma — Applied Sciences",
-    edu_hs_body: "Scientific high school with a technical-applicative orientation, providing a solid foundation for subsequent engineering studies. For the graduation project I developed a web app for administering orientation questionnaires.",
-    
-    repo_title: "My GitHub Projects",
-    search_placeholder: "Search project...",
-    filter_all: "All",
-    no_projects_found: "No projects found.",
-    
-    cert_label: "Certifications",
-    cert_title: "Courses &amp; Certifications",
-    cert_cambridge: "Cambridge Assessment English · Score 158/160 · achieved in 2021",
-    cert_eipass: "European Informatics Passport — Certification of primary computer skills, achieved in 2021",
-    cert_samsung: "PCTO in partnership with Samsung, focusing on mobile app design and development (71 hours, 2020-2021)",
-    cert_eni: "Corporate University · PCTO training path on business and energy dynamics (2020-2021)",
-    cert_game_title: "Gamification &amp; Algorithms",
-    cert_game_desc: "PON projects focusing on applied computational thinking and algorithmic design (120 hours, 2019-2021)",
-    
-    exp_label: "Experience",
-    exp_title: "Work Experience",
-    exp_dev_job: "AI-Powered Management Software Development",
-    exp_dev_where: "Caseificio Petruzzi Andrea S.r.l.",
-    exp_dev_desc: "Design and development of a full-stack management software built with <strong>React</strong> and <strong>SQLite</strong>. The system integrates <strong>Google Gemini</strong> for intelligent parsing and analysis of customer orders, connecting with <strong>Evolution API</strong> to automate WhatsApp messaging and order intake workflows.",
-    exp_job: "Lifeguard",
-    exp_where: "Hotel Kiris (SA.TRO S.R.L.) · Viggiano · Summer Seasons 2021–2025",
-    exp_desc: "Official license of the National Lifesaving Society with <strong>BLS-AED</strong> qualification (Resuscitation and Defibrillation). Key experience for developing interpersonal and critical skills: advanced stress management, timely decision-making in emergency situations, active vigilance, and a high sense of responsibility.",
-    badge_bls: "BLS-AED Certified",
-    badge_emerg: "Emergency Management",
-    badge_order_analysis: "AI Order Analysis",
-    
-    lang_label: "Languages",
-    lang_title: "Language Proficiency",
-    lang_it_lvl: "Native",
-    lang_it_note: "Native language used in professional, academic, and social environments.",
-    lang_en_note: "Cambridge Assessment English · Score 158/160 (2021)<br>Academic language proficiency qualification achieved at the University of Pisa (2023).",
-    
-    footer_title: "Have a project in mind?",
-    footer_copy: "© 2026 Antonio Pepe · All rights reserved · <br><em>I authorize the processing of my personal data pursuant to Legislative Decree 196/2003 and GDPR 2016/679</em>",
+    page_title: 'Antonio Pepe · Computer Engineer',
+    nav_projects: 'Projects',
+    nav_experience: 'Experience',
+    nav_education: 'Education',
+    nav_skills: 'Skills',
+    nav_contact: 'Contact',
 
-    repo1_desc: "Bachelor thesis project. Measures the energy consumption of the HTTP/3 protocol across three main implementations — <strong>Quiche, OpenSSL, and Ngtcp2</strong> — on IoT devices (Raspberry Pi 3B+), automated via Otii Arc and statistically analyzed in Python.",
-    repo2_desc: "Android app bridging music and emotional well-being. Monitors heart rate via smartwatch (Wear OS) and EEG device to suggest personalized playlists based on mood. Stack: <strong>Kotlin + Jetpack Compose, Flask, PostgreSQL, Docker</strong>.",
-    repo3_desc: "Integrated remote health monitoring system for the IoT exam. <strong>Contiki-NG</strong> sensor nodes collect heart rate and O₂ saturation via CoAP; a Python backend saves data to MySQL, and a Tkinter dashboard displays real-time data.",
+    hero_repos_label: 'GitHub Repos',
+    hero_role: 'Computer Engineer · M.Sc. in AI & Data Engineering at the University of Pisa',
+    hero_summary: 'AI solutions, distributed systems, web applications.',
+    btn_contact: 'Contact me',
+    btn_view_project: 'View project →',
 
-    now_label: "Current Focus",
-    now_title: "What I'm Doing Now",
-    now_status: "Active · Master's Degree @ UniPi",
-    now_study_title: "Master's Specialization",
-    now_study_desc: "Master's Degree in <strong>Artificial Intelligence &amp; Data Engineering (AIDE)</strong> at University of Pisa. Deepening Cloud Computing, Big Data (Spark, Hadoop), neural architectures, and distributed systems.",
-    now_dev_title: "Software &amp; Applied AI",
-    now_dev_desc: "Developing full-stack apps with <strong>React, SQLite</strong> and integrating multimodal models like <strong>Google Gemini</strong> with workflow automation via <strong>Evolution API</strong>.",
-    now_explore_title: "Research &amp; Protocols",
-    now_explore_desc: "Investigation and benchmarking of next-gen network protocols (HTTP/3, QUIC) on embedded hardware, and IoT sensor network simulations with Cooja &amp; Contiki-NG.",
-    now_location_title: "Location &amp; Availability",
-    now_location_desc: "Pisa / Basilicata (Italy) · Open to innovative technical collaborations, cutting-edge projects, and AI/Software engineering opportunities (hybrid or remote).",
+    projects_title: 'Projects',
+    projects_intro:
+      'Open-source repositories covering network protocols, web and mobile apps, and machine learning.',
+    filter_all: 'All',
+    search_placeholder: 'Search projects…',
+    no_projects_found: 'No projects found.',
+    no_description: 'Open-source repository on GitHub.',
 
-    gh_live_label: "Live Activity",
-    gh_activity_title: "GitHub Contributions &amp; Live Stats",
-    gh_stat_repos: "Public Repos",
-    gh_stat_followers: "Followers",
-    gh_stat_top_lang: "Top Languages",
-    gh_stat_stars: "Total Stars"
+    repo_http3_title: 'HTTP/3 on IoT',
+    repo_http3:
+      "Bachelor's thesis: energy consumption benchmarks of HTTP/3 (Quiche, OpenSSL, Ngtcp2) on Raspberry Pi 3B+ using Otii Arc and Python analysis.",
+    repo_heartmusic:
+      'Android app reading heart rate (Wear OS) and EEG signals to recommend playlists. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
+    repo_smarthealth:
+      'Remote heart rate and O₂ monitoring using Contiki-NG sensors over CoAP, a Python and MySQL backend, and a Tkinter monitor.',
+    repo_gpai_title: 'General Purpose AI',
+    repo_gpai:
+      'JavaScript web app using AI to match everyday household problems with practical guidance and services.',
+    repo_quake:
+      'Python machine learning pipeline for seismic data analysis and classification.',
+    repo_meetingme_title: 'MeetingMe',
+    repo_meetingme:
+      'HTML and CSS web interface for organizing and scheduling meetings.',
+
+    exp_title: 'Experience',
+    exp_intro:
+      'Production management software and five summer seasons of certified service in Basilicata.',
+    exp_plate_caption:
+      'Paterno di Lucania and Val d’Agri, Basilicata · where both work roles took place.',
+    exp_dev_job: 'Caseificio Petruzzi Management Platform',
+    exp_dev_period: 'Full-stack platform & B2B',
+    exp_dev_desc:
+      'Full-stack management platform and B2B customer portal (caseificiopetruzzi.com) with automated order intake via WhatsApp AI (LLM parsing) and email. Features dedicated operational dashboards for production and packaging, management, and delivery drivers, real-time SSE updates, and bidirectional cloud sync with Passepartout Mexal ERP.',
+    exp_life_job: 'BLS-AED lifeguard',
+    exp_life_period: 'Summers 2021–2025',
+    exp_life_desc:
+      'Pool supervision and emergency readiness certified by the Italian National Lifesaving Society with BLS-AED resuscitation qualification.',
+    tag_sns: 'Italian National Lifesaving Society',
+
+    edu_title: 'Education & credentials',
+    edu_intro:
+      'Engineering degrees at the University of Pisa, language proficiency, and technical certificates.',
+    edu_group_academic: 'Academic degrees',
+    edu_master_title: 'M.Sc. in AI & Data Engineering',
+    edu_master_sub:
+      'University of Pisa (AIDE) · Machine learning, Big Data, and distributed systems',
+    edu_master_date: '2026–present',
+    edu_bach_title: 'B.Sc. in Computer Engineering (L\u20118)',
+    edu_bach_sub:
+      'University of Pisa · Thesis on HTTP/3 power consumption on Raspberry Pi 3B+',
+    edu_hs_title: 'High School Diploma · Applied Sciences',
+    edu_hs_sub:
+      'I.I.S. G. Peano, Marsiconuovo (PZ) · Web application for student orientation surveys',
+
+    edu_group_creds: 'Languages & certificates',
+    lang_it_name: 'Italian',
+    lang_it_note: 'Native fluency in academic and professional settings',
+    lang_it_tag: 'Native',
+    lang_en_name: 'English B2',
+    lang_en_note:
+      'Cambridge Assessment English certificate and University of Pisa qualification',
+    cert_eipass: 'European Informatics Passport · Core IT skills certificate',
+    cert_samsung: 'Mobile application design and development training program',
+    cert_eni: 'Corporate University · Business operations and energy sector program',
+    cert_game_title: 'Gamification & Algorithms',
+    cert_game_desc: 'Computational thinking and algorithmic design workshops',
+
+    skills_title: 'Skills',
+    skills_intro:
+      'Languages, databases, frameworks, and tools used in production and university projects.',
+    skill_prog: 'Languages',
+    skill_ai_web: 'AI, Backend & Web',
+    skill_db: 'Databases',
+    skill_infra: 'Infrastructure & Tools',
+
+    contact_title: 'Contact',
+    contact_intro:
+      'Available for technical collaborations, software projects, and AI or Data Engineering roles.',
+    footer_copy:
+      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) and Pisa, Italy. Personal data processing authorized under Legislative Decree 196/2003 and GDPR 2016/679.'
   }
 };
-
-function setLang(lang) {
-  currentLang = lang;
-
-  document.querySelectorAll("[data-i18n]").forEach((element) => {
-    const key = element.getAttribute("data-i18n");
-    if (translations[lang][key]) {
-      element.innerHTML = translations[lang][key];
-    }
-  });
-
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
-    const key = element.getAttribute("data-i18n-placeholder");
-    if (translations[lang][key]) {
-      element.setAttribute("placeholder", translations[lang][key]);
-    }
-  });
-
-  document.documentElement.lang = lang;
-
-  const btnIt = document.getElementById("btn-it");
-  const btnEn = document.getElementById("btn-en");
-  
-  if (lang === 'it') {
-    btnIt.classList.add("active");
-    btnEn.classList.remove("active");
-  } else {
-    btnEn.classList.add("active");
-    btnIt.classList.remove("active");
-  }
-
-  renderRepos(activeFilter, searchQuery);
-}
-
-const themeConfigs = {
-  cyber: {
-    particleColor: 'rgba(0, 242, 254, 0.3)',
-    lineRgb: '124, 58, 237',
-    chartHex: '00f2fe'
-  },
-  matrix: {
-    particleColor: 'rgba(0, 255, 136, 0.35)',
-    lineRgb: '0, 184, 79',
-    chartHex: '00ff88'
-  },
-  mars: {
-    particleColor: 'rgba(255, 51, 102, 0.35)',
-    lineRgb: '255, 107, 53',
-    chartHex: 'ff3366'
-  }
-};
-
-let currentTheme = localStorage.getItem('user-theme') || 'cyber';
-let updateParticleTheme = null;
-
-function setTheme(theme) {
-  if (!themeConfigs[theme]) theme = 'cyber';
-  currentTheme = theme;
-  if (theme === 'cyber') {
-    document.documentElement.removeAttribute('data-theme');
-  } else {
-    document.documentElement.setAttribute('data-theme', theme);
-  }
-  localStorage.setItem('user-theme', theme);
-
-  document.querySelectorAll('.theme-dot').forEach(btn => {
-    btn.classList.toggle('active', btn.classList.contains(`theme-dot-${theme}`));
-  });
-
-  const heatmapImg = document.getElementById('gh-heatmap-img');
-  if (heatmapImg) {
-    const cfg = themeConfigs[theme] || themeConfigs.cyber;
-    heatmapImg.src = `https://ghchart.rshah.org/${cfg.chartHex}/apepe11`;
-  }
-
-  if (typeof updateParticleTheme === 'function') {
-    updateParticleTheme(theme);
-  }
-}
-
-// Initial theme apply
-setTheme(currentTheme);
-
-const typewriterStrings = {
-  it: ["Ingegnere Informatico", "Studente AI & Data Engineering", "Sviluppatore Open Source"],
-  en: ["Computer Engineer", "AI & Data Engineering Student", "Open Source Developer"]
-};
-let typewriterIdx = 0;
-let charIdx = 0;
-let isDeleting = false;
-let typewriterTimeout = null;
-
-function runTypewriter() {
-  const textElement = document.getElementById('typewriter-text');
-  if (!textElement) return;
-  
-  const strings = typewriterStrings[currentLang];
-  const fullText = strings[typewriterIdx];
-  
-  if (isDeleting) {
-    textElement.textContent = fullText.substring(0, charIdx - 1);
-    charIdx--;
-  } else {
-    textElement.textContent = fullText.substring(0, charIdx + 1);
-    charIdx++;
-  }
-  
-  let typingSpeed = isDeleting ? 30 : 80;
-  
-  if (!isDeleting && charIdx === fullText.length) {
-    typingSpeed = 2000; 
-    isDeleting = true;
-  } else if (isDeleting && charIdx === 0) {
-    isDeleting = false;
-    typewriterIdx = (typewriterIdx + 1) % strings.length;
-    typingSpeed = 500; 
-  }
-  
-  typewriterTimeout = setTimeout(runTypewriter, typingSpeed);
-}
-
-function initParticles() {
-  const canvas = document.getElementById('particles-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  
-  let particlesArray = [];
-  const numberOfParticles = 55;
-  
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
-  
-  const mouse = {
-    x: null,
-    y: null,
-    radius: 130
-  };
-  
-  window.addEventListener('mousemove', (event) => {
-    mouse.x = event.clientX;
-    mouse.y = event.clientY;
-  });
-  
-  window.addEventListener('mouseout', () => {
-    mouse.x = null;
-    mouse.y = null;
-  });
-  
-  class Particle {
-    constructor(x, y, dx, dy, size, color) {
-      this.x = x;
-      this.y = y;
-      this.dx = dx;
-      this.dy = dy;
-      this.size = size;
-      this.color = color;
-    }
-    
-    draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-      ctx.fillStyle = this.color;
-      ctx.fill();
-    }
-    
-    update() {
-      if (this.x > canvas.width || this.x < 0) {
-        this.dx = -this.dx;
-      }
-      if (this.y > canvas.height || this.y < 0) {
-        this.dy = -this.dy;
-      }
-
-      let mx = mouse.x - this.x;
-      let my = mouse.y - this.y;
-      let distance = Math.sqrt(mx * mx + my * my);
-      if (distance < mouse.radius + this.size) {
-        if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
-          this.x += 1.5;
-        }
-        if (mouse.x > this.x && this.x > this.size * 10) {
-          this.x -= 1.5;
-        }
-        if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
-          this.y += 1.5;
-        }
-        if (mouse.y > this.y && this.y > this.size * 10) {
-          this.y -= 1.5;
-        }
-      }
-      
-      this.x += this.dx;
-      this.y += this.dy;
-      this.draw();
-    }
-  }
-  
-  function init() {
-    particlesArray = [];
-    const cfg = themeConfigs[currentTheme] || themeConfigs.cyber;
-    for (let i = 0; i < numberOfParticles; i++) {
-      let size = (Math.random() * 1.5) + 1.2;
-      let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
-      let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
-      let dx = (Math.random() * 0.3) - 0.15;
-      let dy = (Math.random() * 0.3) - 0.15;
-      particlesArray.push(new Particle(x, y, dx, dy, size, cfg.particleColor));
-    }
-  }
-  
-  updateParticleTheme = function(theme) {
-    const cfg = themeConfigs[theme] || themeConfigs.cyber;
-    particlesArray.forEach(p => {
-      p.color = cfg.particleColor;
-    });
-  };
-  
-  function connect() {
-    const cfg = themeConfigs[currentTheme] || themeConfigs.cyber;
-    for (let a = 0; a < particlesArray.length; a++) {
-      for (let b = a; b < particlesArray.length; b++) {
-        let dx = particlesArray[a].x - particlesArray[b].x;
-        let dy = particlesArray[a].y - particlesArray[b].y;
-        let distance = Math.sqrt(dx * dx + dy * dy);
-        
-        if (distance < 130) {
-          let opacity = 1 - (distance / 130);
-          ctx.strokeStyle = `rgba(${cfg.lineRgb}, ${opacity * 0.12})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
-          ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
-          ctx.stroke();
-        }
-      }
-    }
-  }
-  
-  function animate() {
-    requestAnimationFrame(animate);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (let i = 0; i < particlesArray.length; i++) {
-      particlesArray[i].update();
-    }
-    connect();
-  }
-  
-  init();
-  animate();
-}
-
-function initCursorGlow() {
-  const glow = document.getElementById('cursor-glow');
-  if (!glow) return;
-  
-  window.addEventListener('mousemove', (e) => {
-    glow.style.left = e.clientX + 'px';
-    glow.style.top = e.clientY + 'px';
-  });
-}
 
 const fallbackRepos = [
   {
-    name: "ValuationEneryConsumptionVariousVersionsHTTP3",
-    html_url: "https://github.com/apepe11/ValuationEneryConsumptionVariousVersionsHTTP3",
-    description: "", 
-    language: "Python",
-    stargazers_count: 0,
-    forks_count: 0
+    name: 'Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3',
+    html_url: 'https://github.com/apepe11/Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3',
+    description: '',
+    language: 'Python'
   },
   {
-    name: "HeartMusic",
-    html_url: "https://github.com/apepe11/HeartMusic",
-    description: "",
-    language: "Kotlin",
-    stargazers_count: 1,
-    forks_count: 0
+    name: 'HeartMusic',
+    html_url: 'https://github.com/apepe11/HeartMusic',
+    description: '',
+    language: 'Kotlin'
   },
   {
-    name: "SmartHealth",
-    html_url: "https://github.com/apepe11/SmartHealth",
-    description: "",
-    language: "C",
-    stargazers_count: 0,
-    forks_count: 0
+    name: 'SmartHealth',
+    html_url: 'https://github.com/apepe11/SmartHealth',
+    description: '',
+    language: 'Python'
   }
 ];
 
-function createRepoCard(repo) {
-  const card = document.createElement('a');
-  card.className = 'repo-card';
-  card.href = repo.html_url;
-  card.target = '_blank';
-  card.rel = 'noopener noreferrer';
+const repoMedia = {
+  rpi: {
+    src: 'assets/raspberry-pi-b-top.jpg',
+    width: 1920,
+    height: 1287,
+    altIt: 'Scheda Raspberry Pi Model B+ vista dall’alto',
+    altEn: 'Top view of a Raspberry Pi Model B+ circuit board'
+  },
+  scope: {
+    src: 'assets/triangular-wave-and-square-wave-on-oscilloscope.jpg',
+    width: 1498,
+    height: 1382,
+    altIt: 'Segnali su schermo di oscilloscopio Tektronix',
+    altEn: 'Triangle and square wave signals on a Tektronix oscilloscope screen'
+  },
+  board: {
+    src: 'assets/arduino-uno-board.jpg',
+    width: 1920,
+    height: 1444,
+    altIt: 'Scheda microcontrollore embedded vista dall’alto',
+    altEn: 'Overhead view of an embedded microcontroller board'
+  }
+};
 
-  const langColors = {
-    Python: '#3572A5',
-    Kotlin: '#A97BFF',
-    C: '#555555',
-    'C++': '#f34b7d',
-    JavaScript: '#f1e05a',
-    HTML: '#e34c26',
-    CSS: '#563d7c',
-    PHP: '#4F5D95',
-    Verilog: '#b2b7f8',
-    Assembly: '#6E4C13'
-  };
-  
-  const color = langColors[repo.language] || '#71717a';
-  const repoLang = repo.language || 'Code';
+function isHttp3Repo(name) {
+  const n = name.toLowerCase();
+  return n.includes('http3') || n.includes('http-3') || n.includes('http_3') || n.includes('enery');
+}
 
-  let icon = '📂';
-  if (repo.name.toLowerCase().includes('http3') || repo.name.toLowerCase().includes('energy') || repo.name.toLowerCase().includes('valua')) {
-    icon = '⚡';
-  } else if (repo.name.toLowerCase().includes('music') || repo.name.toLowerCase().includes('heart')) {
-    icon = '🎵';
-  } else if (repo.name.toLowerCase().includes('health') || repo.name.toLowerCase().includes('smart')) {
-    icon = '🏥';
-  } else if (repo.name.toLowerCase().includes('web') || repo.name.toLowerCase().includes('github.io')) {
-    icon = '🌐';
+function getRepoMediaSlot(repo) {
+  if (isHttp3Repo(repo.name)) return 'rpi';
+  if (repo.name === 'HeartMusic') return 'scope';
+  if (repo.name === 'SmartHealth') return 'board';
+  return null;
+}
+
+function getRepoTitle(repo) {
+  if (isHttp3Repo(repo.name)) return translations[currentLang].repo_http3_title;
+  if (repo.name === 'General-Purpose-AI') return translations[currentLang].repo_gpai_title;
+  if (repo.name === 'meetingme-site') return translations[currentLang].repo_meetingme_title;
+  return repo.name.replace(/[-_]+/g, ' ');
+}
+
+function getRepoDescription(repo) {
+  if (isHttp3Repo(repo.name)) return translations[currentLang].repo_http3;
+  if (repo.name === 'HeartMusic') return translations[currentLang].repo_heartmusic;
+  if (repo.name === 'SmartHealth') return translations[currentLang].repo_smarthealth;
+  if (repo.name === 'General-Purpose-AI') return translations[currentLang].repo_gpai;
+  if (repo.name === 'HeartQuakeML') return translations[currentLang].repo_quake;
+  if (repo.name === 'meetingme-site') return translations[currentLang].repo_meetingme;
+  return repo.description || translations[currentLang].no_description;
+}
+
+function setLang(lang, persist = true) {
+  const next = VALID_LANGS.includes(lang) ? lang : 'it';
+  currentLang = next;
+  document.documentElement.lang = next;
+  document.title = translations[next].page_title;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[next][key]) el.textContent = translations[next][key];
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (translations[next][key]) el.setAttribute('placeholder', translations[next][key]);
+  });
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    const active = btn.dataset.lang === next;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (persist) {
+    try {
+      localStorage.setItem('apepe-lang', next);
+    } catch {}
   }
 
-  let description = repo.description || '';
-  if (repo.name === 'ValuationEneryConsumptionVariousVersionsHTTP3') {
-    description = translations[currentLang].repo1_desc;
-  } else if (repo.name === 'HeartMusic') {
-    description = translations[currentLang].repo2_desc;
-  } else if (repo.name === 'SmartHealth') {
-    description = translations[currentLang].repo3_desc;
-  } else if (!description) {
-    description = currentLang === 'it' ? 'Nessuna descrizione disponibile.' : 'No description available.';
+  renderRepos(activeFilter, searchQuery, false);
+}
+
+window.setLang = setLang;
+
+function createRepoCard(repo, index, animateEnter) {
+  const card = document.createElement('article');
+  card.className = animateEnter ? 'project-card is-entering' : 'project-card';
+  if (animateEnter) {
+    card.style.animationDelay = `${Math.min(index * 45, 220)}ms`;
   }
-  
-  card.innerHTML = `
-    <div class="repo-header">
-      <div class="repo-icon-wrap">${icon}</div>
-      <svg class="repo-link-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-        <polyline points="15 3 21 3 21 9"></polyline>
-        <line x1="10" y1="14" x2="21" y2="3"></line>
-      </svg>
-    </div>
-    <h3 class="repo-title-text">${repo.name}</h3>
-    <p class="repo-desc-text">${description}</p>
-    <div class="repo-footer">
-      <div class="repo-lang">
-        <span class="repo-lang-dot" style="background-color: ${color};"></span>
-        <span>${repoLang}</span>
-      </div>
-      <div class="repo-stats">
-        <div class="repo-stat-item" title="Stars">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-          <span>${repo.stargazers_count}</span>
-        </div>
-        <div class="repo-stat-item" title="Forks">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><circle cx="12" cy="12" r="3"></circle><path d="M18 15V9a4 4 0 0 0-4-4H9"></path><path d="M12 9v2"></path></svg>
-          <span>${repo.forks_count}</span>
-        </div>
-      </div>
-    </div>
-  `;
-  
+
+  const link = document.createElement('a');
+  link.className = 'project-card-link';
+  link.href = repo.html_url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+
+  const mediaKey = getRepoMediaSlot(repo);
+  if (mediaKey && repoMedia[mediaKey]) {
+    const asset = repoMedia[mediaKey];
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'project-media';
+
+    const img = document.createElement('img');
+    img.src = asset.src;
+    img.width = asset.width;
+    img.height = asset.height;
+    img.alt = currentLang === 'it' ? asset.altIt : asset.altEn;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    mediaWrap.appendChild(img);
+    link.appendChild(mediaWrap);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'project-body';
+
+  const head = document.createElement('div');
+  head.className = 'project-head';
+
+  const title = document.createElement('h3');
+  title.className = 'project-title';
+  title.textContent = getRepoTitle(repo);
+
+  const lang = document.createElement('span');
+  lang.className = 'project-lang';
+  lang.textContent = repo.name === 'SmartHealth' ? 'C · Python' : repo.language || 'Code';
+
+  head.append(title, lang);
+
+  const desc = document.createElement('p');
+  desc.className = 'project-desc';
+  desc.textContent = getRepoDescription(repo);
+
+  const cta = document.createElement('span');
+  cta.className = 'project-cta';
+  cta.textContent = translations[currentLang].btn_view_project;
+
+  body.append(head, desc, cta);
+  link.appendChild(body);
+  card.appendChild(link);
   return card;
 }
 
-function renderRepos(filterLang = 'all', searchTxt = '') {
+function renderRepos(filterLang = 'all', searchTxt = '', animateEnter = true) {
   const container = document.getElementById('repos-container');
   if (!container) return;
-  
+
   let filtered = allRepos;
 
   if (filterLang !== 'all') {
-    if (filterLang === 'C') {
-      filtered = filtered.filter(repo => repo.language === 'C' || repo.language === 'C++');
-    } else {
-      filtered = filtered.filter(repo => repo.language === filterLang);
-    }
-  }
-
-  if (searchTxt.trim() !== '') {
-    const query = searchTxt.toLowerCase().trim();
-    filtered = filtered.filter(repo => {
-      
-      let desc = repo.description || '';
-      if (repo.name === 'ValuationEneryConsumptionVariousVersionsHTTP3') desc = translations[currentLang].repo1_desc;
-      else if (repo.name === 'HeartMusic') desc = translations[currentLang].repo2_desc;
-      else if (repo.name === 'SmartHealth') desc = translations[currentLang].repo3_desc;
-      
-      return repo.name.toLowerCase().includes(query) || desc.toLowerCase().includes(query);
+    filtered = filtered.filter((repo) => {
+      if (filterLang === 'C') {
+        return repo.language === 'C' || repo.language === 'C++' || repo.name === 'SmartHealth';
+      }
+      return repo.language === filterLang;
     });
   }
-  
-  container.innerHTML = '';
-  
+
+  const query = searchTxt.trim().toLowerCase();
+  if (query) {
+    filtered = filtered.filter(
+      (repo) =>
+        repo.name.toLowerCase().includes(query) ||
+        getRepoTitle(repo).toLowerCase().includes(query) ||
+        getRepoDescription(repo).toLowerCase().includes(query)
+    );
+  }
+
+  container.replaceChildren();
+
   if (filtered.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 4rem 0;" data-i18n="no_projects_found">
-        ${translations[currentLang].no_projects_found}
-      </div>
-    `;
+    const empty = document.createElement('p');
+    empty.className = 'projects-empty';
+    empty.textContent = translations[currentLang].no_projects_found;
+    container.appendChild(empty);
     return;
   }
-  
-  filtered.forEach(repo => {
-    container.appendChild(createRepoCard(repo));
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  filtered.forEach((repo, idx) => {
+    const card = createRepoCard(repo, idx, animateEnter && !reduceMotion);
+    if (!animateEnter && revealObserver) {
+      card.setAttribute('data-reveal', '');
+      card.style.setProperty('--d', `${Math.min(idx * 65, 260)}ms`);
+      revealObserver.observe(card);
+    }
+    container.appendChild(card);
   });
 }
 
 async function loadGitHubStats() {
+  const countEl = document.getElementById('github-repos-count');
+  if (!countEl) return;
+
   try {
     const res = await fetch('https://api.github.com/users/apepe11');
     if (res.ok) {
       const data = await res.json();
-      document.getElementById('hud-followers-count').textContent = data.followers;
-      document.getElementById('hud-repos-count').textContent = data.public_repos;
-      if (document.getElementById('gh-followers-val')) {
-        document.getElementById('gh-followers-val').textContent = data.followers;
+      if (typeof data.public_repos === 'number') {
+        countEl.textContent = String(data.public_repos);
       }
-      if (document.getElementById('gh-repos-val')) {
-        document.getElementById('gh-repos-val').textContent = data.public_repos;
-      }
-      if (data.avatar_url) {
-        document.getElementById('profile-avatar').src = data.avatar_url;
-      }
-    } else {
-      document.getElementById('hud-followers-count').textContent = '10+';
-      document.getElementById('hud-repos-count').textContent = '14';
-      if (document.getElementById('gh-followers-val')) document.getElementById('gh-followers-val').textContent = '10+';
-      if (document.getElementById('gh-repos-val')) document.getElementById('gh-repos-val').textContent = '14';
     }
-  } catch (err) {
-    document.getElementById('hud-followers-count').textContent = '10+';
-    document.getElementById('hud-repos-count').textContent = '14';
-    if (document.getElementById('gh-followers-val')) document.getElementById('gh-followers-val').textContent = '10+';
-    if (document.getElementById('gh-repos-val')) document.getElementById('gh-repos-val').textContent = '14';
+  } catch {
+    // Keep clean HTML fallback count when offline or rate-limited.
   }
 }
 
@@ -678,137 +437,128 @@ async function loadGitHubRepos() {
     const res = await fetch('https://api.github.com/users/apepe11/repos?sort=pushed&per_page=100');
     if (res.ok) {
       const data = await res.json();
-      
-      allRepos = data.filter(repo => !repo.fork && repo.name !== 'apepe11.github.io');
-      if (allRepos.length === 0) {
-        allRepos = fallbackRepos;
-      }
-    } else {
-      allRepos = fallbackRepos;
-    }
-  } catch (err) {
-    allRepos = fallbackRepos;
-  }
-
-  // Populate live GitHub stats
-  const totalStars = allRepos.reduce((acc, repo) => acc + (repo.stargazers_count || 0), 0);
-  if (document.getElementById('gh-stars-val')) {
-    document.getElementById('gh-stars-val').textContent = totalStars > 0 ? totalStars : '6';
-  }
-
-  const langCounts = {};
-  allRepos.forEach(repo => {
-    if (repo.language) {
-      langCounts[repo.language] = (langCounts[repo.language] || 0) + 1;
-    }
-  });
-  const topLangs = Object.entries(langCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([lang]) => lang)
-    .join(' · ');
-  if (document.getElementById('gh-lang-val')) {
-    document.getElementById('gh-lang-val').textContent = topLangs || 'Python · Kotlin · C';
-  }
-
-  renderRepos(activeFilter, searchQuery);
-}
-
-function initNavigation() {
-  const hamburger = document.getElementById('hamburger');
-  const navMenu = document.getElementById('nav-menu');
-  const navbar = document.getElementById('navbar');
-  const scrollBar = document.getElementById('scroll-bar');
-
-  hamburger.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-  });
-
-  document.querySelectorAll('#nav-menu a').forEach(link => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('active');
-    });
-  });
-
-  window.addEventListener('scroll', () => {
-    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
-    
-    if (scrollBar) {
-      scrollBar.style.width = scrolled + '%';
-    }
-    
-    if (navbar) {
-      if (winScroll > 40) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
+      const priority = {
+        'Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3': 1,
+        HeartMusic: 2,
+        SmartHealth: 3,
+        'General-Purpose-AI': 4,
+        HeartQuakeML: 5,
+        'meetingme-site': 6
+      };
+      const clean = data
+        .filter((r) => !r.fork && r.name !== 'apepe11.github.io' && r.name !== 'apepe11')
+        .sort((a, b) => (priority[a.name] || 99) - (priority[b.name] || 99));
+      if (clean.length > 0) {
+        allRepos = clean;
       }
     }
-  });
+  } catch {
+    // Fallback repositories remain active when offline or rate-limited.
+  }
+
+  renderRepos(activeFilter, searchQuery, false);
 }
 
-function initProjectControls() {
+function initControls() {
+  const menuBtn = document.getElementById('menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+
+  const closeMenu = () => {
+    if (!mobileNav || !menuBtn) return;
+    mobileNav.classList.add('is-closed');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn?.addEventListener('click', () => {
+    if (!mobileNav) return;
+    const willOpen = mobileNav.classList.contains('is-closed');
+    mobileNav.classList.toggle('is-closed', !willOpen);
+    menuBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  mobileNav?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+  });
+
   const searchInput = document.getElementById('repo-search');
-  const filterBtns = document.querySelectorAll('#repo-filters .filter-btn');
-  
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderRepos(activeFilter, searchQuery);
-    });
-  }
-  
-  filterBtns.forEach(btn => {
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderRepos(activeFilter, searchQuery, true);
+  });
+
+  const filterBtns = document.querySelectorAll('#repo-filters .chip-btn');
+  filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.getAttribute('data-filter');
-      renderRepos(activeFilter, searchQuery);
+      filterBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      activeFilter = btn.getAttribute('data-filter') || 'all';
+      renderRepos(activeFilter, searchQuery, true);
     });
   });
 }
 
-function initScrollReveal() {
-  const revealElements = document.querySelectorAll('.skills-panel, .edu-item, .cert-card, .exp-card, .lang-card, .metric-card, .now-card, .github-activity-panel');
+function initMotion() {
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const marquee = document.getElementById('tech-marquee');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  revealElements.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
-  });
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    reveals.forEach((el) => el.classList.add('is-in'));
+    return;
+  }
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealObserver.unobserve(entry.target);
+        }
       }
-    });
-  }, {
-    threshold: 0.05,
-    rootMargin: '0px 0px -50px 0px'
-  });
-  
-  revealElements.forEach(el => {
-    observer.observe(el);
-  });
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
+  );
+
+  reveals.forEach((el) => revealObserver.observe(el));
+
+  if (marquee) {
+    let marqueeVisible = true;
+    const syncMarquee = () => {
+      marquee.classList.toggle('is-paused', !marqueeVisible || document.hidden);
+    };
+    const marqueeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          marqueeVisible = entry.isIntersecting;
+          syncMarquee();
+        }
+      },
+      { threshold: 0 }
+    );
+    marqueeObserver.observe(marquee);
+    document.addEventListener('visibilitychange', syncMarquee);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  setTheme(currentTheme);
-  initNavigation();
-  initCursorGlow();
-  initParticles();
-  runTypewriter();
-  initProjectControls();
+  allRepos = fallbackRepos;
 
+  let savedLang = 'it';
+  try {
+    savedLang = localStorage.getItem('apepe-lang') || 'it';
+  } catch {}
+
+  initMotion();
+  setLang(savedLang, false);
+  initControls();
   loadGitHubStats();
   loadGitHubRepos();
-
-  initScrollReveal();
-
-  console.log("%cANTIGRAVITY SYSTEM BOOT SUCCESSFUL.", "color: #00f2fe; font-weight: bold; font-size: 14px;");
 });

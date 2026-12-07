@@ -2,12 +2,24 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06080c">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Antonio Pepe — Space Portfolio</title>
-  <meta name="description" content="Portfolio di Antonio Pepe, Ingegnere Informatico e studente magistrale in Artificial Intelligence & Data Engineering all'Università di Pisa. Scopri i miei progetti software e di intelligenza artificiale.">
-  <meta name="keywords" content="Antonio Pepe, Ingegnere Informatico, AI, Data Engineering, Università di Pisa, HTTP/3, IoT, HeartMusic, SmartHealth, Kotlin, Python">
+  <title>Portfolio - Antonio Pepe</title>
+  <meta name="description" content="Antonio Pepe, Ingegnere Informatico e studente magistrale in Artificial Intelligence & Data Engineering. Soluzioni AI, sistemi distribuiti, applicazioni web.">
+  <meta name="keywords" content="Antonio Pepe, Ingegnere Informatico, AI, Data Engineering, Università di Pisa, FastAPI, React, MongoDB, Redis, Neo4j, Python, Kotlin">
 
-  <link rel="icon" href="https://avatars.githubusercontent.com/u/243398021?v=4" type="image/svg+xml">
+  <link rel="icon" href="assets/antonio-pepe.png" type="image/png">
+
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var savedLang = localStorage.getItem('apepe-lang');
+      if (savedLang === 'it' || savedLang === 'en') {
+        document.documentElement.lang = savedLang;
+      }
+    } catch (e) {}
+  </script>
 
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-F52YPMPSVK"></script>
   <script>
@@ -17,557 +29,557 @@
     gtag('config', 'G-F52YPMPSVK');
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@400;500;600&family=Stack+Sans+Text:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
 </head>
 
 <body>
+  <header class="topbar" id="top">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">apepe11</a>
 
-  <div class="bg-grid"></div>
-  <div class="radial-glow-orbs">
-    <div class="orb orb-cyan"></div>
-    <div class="orb orb-purple"></div>
-  </div>
-  <canvas id="particles-canvas"></canvas>
-  <div id="cursor-glow"></div>
+      <nav class="desktop-nav" aria-label="Navigazione principale">
+        <ul class="nav-links">
+          <li><a href="#projects" data-i18n="nav_projects">Progetti</a></li>
+          <li><a href="#experience" data-i18n="nav_experience">Esperienze</a></li>
+          <li><a href="#education" data-i18n="nav_education">Formazione</a></li>
+          <li><a href="#skills" data-i18n="nav_skills">Competenze</a></li>
+          <li><a href="#contact" data-i18n="nav_contact">Contatti</a></li>
+        </ul>
+      </nav>
 
-  <div class="scroll-progress-container">
-    <div class="scroll-progress-bar" id="scroll-bar"></div>
-  </div>
-
-  <nav id="navbar">
-    <a href="#home" class="nav-logo">
-      <span>apepe</span>11
-    </a>
-    
-    <ul id="nav-menu">
-      <li><a href="#about" data-i18n="nav_about">About</a></li>
-      <li><a href="#skills" data-i18n="nav_skills">Skills</a></li>
-      <li><a href="#education" data-i18n="nav_education">Formazione</a></li>
-      <li><a href="#projects" data-i18n="nav_repo">GitHub Repo</a></li>
-      <li><a href="#contact" data-i18n="nav_contact">Contatti</a></li>
-      <li>
-        <div class="nav-controls-wrap">
-          <div class="theme-switch" id="theme-switch" role="group" aria-label="Theme selection">
-            <button class="theme-dot theme-dot-cyber active" onclick="setTheme('cyber')" title="Cyber Cyan & Purple" aria-label="Cyber Theme"></button>
-            <button class="theme-dot theme-dot-matrix" onclick="setTheme('matrix')" title="Matrix Green" aria-label="Matrix Theme"></button>
-            <button class="theme-dot theme-dot-mars" onclick="setTheme('mars')" title="Mars Neon" aria-label="Mars Theme"></button>
-          </div>
-          <div class="lang-switch">
-            <button onclick="setLang('it')" class="lang-btn active" id="btn-it">IT</button>
-            <span class="lang-separator">|</span>
-            <button onclick="setLang('en')" class="lang-btn" id="btn-en">EN</button>
-          </div>
+      <div class="topbar-controls">
+        <div class="lang-switcher" role="group" aria-label="Lingua">
+          <button type="button" class="lang-btn is-active" id="btn-it" data-lang="it">IT</button>
+          <button type="button" class="lang-btn" id="btn-en" data-lang="en">EN</button>
         </div>
-      </li>
-    </ul>
 
-    <button class="hamburger-toggle" id="hamburger" aria-label="Toggle Menu" style="cursor: pointer;">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="3" y1="12" x2="21" y2="12"></line>
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <line x1="3" y1="18" x2="21" y2="18"></line>
-      </svg>
-    </button>
-  </nav>
-
-  <header class="hero" id="home">
-    <div class="hero-container">
-      <div class="hero-content">
-        <div class="cyber-badge" data-i18n="hero_tag">Ingegnere Informatico</div>
-        
-        <h1 class="hero-title">
-          <span>ANTONIO PEPE</span>
-        </h1>
-        
-        <div class="hero-typing-container">
-          <span class="hero-subtitle" id="typewriter-text" data-i18n="hero_typed_fallback">Ingegneria Informatica @ UniPi</span>
-        </div>
-        
-        <p class="hero-description" data-i18n="hero_subtitle">
-          Sono laureato in Ingegneria Informatica all'Università di Pisa. Attualmente sto frequentando il corso di laurea in
-          <strong>Artificial Intelligence &amp; Data Engineering</strong>.
-        </p>
-        
-        <div class="hero-buttons">
-          <a href="#contact" class="btn-primary" data-i18n="btn_contact_me">
-            Contattami
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-          </a>
-          <a href="#projects" class="btn-secondary" data-i18n="btn_view_work">
-            Vedi Progetti
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 8 12 12 16"></polyline><line x1="16" y1="12" x2="8" y2="12"></line></svg>
-          </a>
-        </div>
-        
-        <div class="hero-stats-chips">
-          <div class="cyber-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Paterno di Lucania, PZ
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-visual">
-        <div class="avatar-hud-wrapper">
-          <div class="hud-ring hud-ring-1"></div>
-          <div class="hud-ring hud-ring-2"></div>
-          <div class="hud-ring hud-ring-3"></div>
-          
-          <div class="avatar-container">
-            <div class="avatar-scanner"></div>
-            <img src="https://github.com/apepe11.png" alt="Antonio Pepe GitHub Profile Picture" class="avatar-image" id="profile-avatar">
-          </div>
-
-          <div class="hud-stat hud-stat-1">
-            <span class="lbl">Github repos</span>
-            <span class="val" id="hud-repos-count">--</span>
-          </div>
-          
-          <div class="hud-stat hud-stat-2">
-            <span class="lbl">followers</span>
-            <span class="val" id="hud-followers-count">--</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Apri menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
     </div>
+
+    <nav id="mobile-nav" class="mobile-nav is-closed" aria-label="Menu mobile">
+      <ul class="container mobile-nav-list">
+        <li><a href="#projects" data-i18n="nav_projects">Progetti</a></li>
+        <li><a href="#experience" data-i18n="nav_experience">Esperienze</a></li>
+        <li><a href="#education" data-i18n="nav_education">Formazione</a></li>
+        <li><a href="#skills" data-i18n="nav_skills">Competenze</a></li>
+        <li><a href="#contact" data-i18n="nav_contact">Contatti</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main>
-    <section id="about">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="about_label">Chi sono</div>
-        <h2 class="section-title" data-i18n="about_title">WHOAMI </h2>
+    <section class="hero" aria-labelledby="hero-name">
+      <div class="container hero-inner">
+        <div class="hero-identity">
+          <div class="portrait-stage" data-hero-step style="--d:40ms">
+            <span class="orbit orbit-a" aria-hidden="true"></span>
+            <span class="orbit orbit-b" aria-hidden="true"></span>
+          <div class="hero-portrait-frame">
+              <img
+                src="assets/antonio-pepe.png"
+                width="144"
+                height="144"
+                alt="Ritratto di Antonio Pepe"
+                class="hero-portrait"
+                id="profile-avatar"
+                fetchpriority="high"
+                decoding="async"
+              >
+            </div>
+            <div class="pill-anchor">
+          <a
+            href="#projects"
+            class="repo-counter-pill"
+            data-hero-step
+            style="--d:140ms"
+            aria-label="Repository GitHub pubbliche"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span class="repo-counter-label" data-i18n="hero_repos_label">GitHub Repos</span>
+            <strong class="repo-counter-val" id="github-repos-count">8</strong>
+          </a>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="hero-name" id="hero-name" data-hero-step style="--d:240ms">Antonio Pepe</h1>
+
+        <p class="hero-role" data-hero-step style="--d:310ms" data-i18n="hero_role">
+          Ingegnere Informatico · AI &amp; Data Engineering
+        </p>
+
+        <p class="hero-summary" data-hero-step style="--d:390ms" data-i18n="hero_summary">
+          Soluzioni AI, sistemi distribuiti, applicazioni web.
+        </p>
+
+        <div class="hero-actions" data-hero-step style="--d:480ms">
+          <a href="#contact" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-10 6L2 7"></path>
+            </svg>
+            <span data-i18n="btn_contact">Contattami</span>
+          </a>
+          <a href="https://github.com/apepe11" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+
+        <ul class="hero-socials" data-hero-step style="--d:550ms" aria-label="Link rapidi">
+          <li>
+            <a href="mailto:anthonypepe2004@gmail.com" class="social-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-10 6L2 7"></path>
+              </svg>
+              <span>Email</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.instagram.com/antonio.html_?igsh=eHozMm5oYjRqYXM0&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Instagram</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.facebook.com/profile.php?id=100081818542246" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+              <span>Facebook</span>
+            </a>
+          </li>
+        </ul>
       </div>
-      
-      <div class="about-grid">
-        <div class="about-text">
-          <p data-i18n="about_p1">
-           Ho sviluppato solide competenze nello sviluppo software, architetture cloud e sistemi di gestione dati.
-          </p>
 
-          <p data-i18n="about_p3">
-            Unisco una profonda passione per l'<strong>innovazione tecnologica</strong> ad eccellenti capacità di problem solving e una forte attitudine al lavoro di squadra, maturate sia in contesti progettuali complessi che in esperienza sul campo.
-          </p>
-
-          <div class="stats-cards-grid">
-            <div class="metric-card">
-              <div class="metric-num" data-i18n="stat_degree_val">AIDE</div>
-              <div class="metric-lbl" data-i18n="stat_degree">Percorso Magistrale</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-num" data-i18n="stat_cfu_val">3+ Anni</div>
-              <div class="metric-lbl" data-i18n="stat_cfu">Sviluppo Software</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-num">B2</div>
-              <div class="metric-lbl" data-i18n="stat_english">Cambridge English</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="terminal-window">
-          <div class="terminal-header">
-            <div class="terminal-buttons">
-              <span class="t-btn t-close"></span>
-              <span class="t-btn t-min"></span>
-              <span class="t-btn t-max"></span>
-            </div>
-            <div class="terminal-title">apepe11@systems-console</div>
-            <div style="width: 38px;"></div>
-          </div>
-          <div class="terminal-body">
-            <div class="command">systemctl status apepe11-developer.service</div>
-            <div class="output">
-              ● apepe11-developer.service - Antonio Pepe Developer Profile<br>
-              &nbsp;&nbsp;&nbsp;Loaded: loaded (/etc/systemd/system/apepe11-developer.service; enabled)<br>
-              &nbsp;&nbsp;&nbsp;Active: <span style="color: #22c55e;">active (running)</span> since 2022-10-01<br>
-              &nbsp;&nbsp;&nbsp;Main PID: 13042004 (birth_date)<br>
-              &nbsp;&nbsp;&nbsp;Status: "Specializing in AI algorithms & IoT network protocol validations"
-            </div>
-            <div class="command">cat spec.json</div>
-            <div class="output output-json" id="terminal-json-output">
-              {
-                "university": "Università di Pisa",
-                "department": "Ingegneria dell'Informazione",
-                "degree": "Artificial Intelligence & Data Engineering",
-                "interests": ["Machine Learning", "IoT HTTP/3", "Embedded Services"],
-                "pioneering": true
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="skills">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="skills_label">Competenze</div>
-        <h2 class="section-title" data-i18n="skills_title">Skill Tecniche & Strumenti</h2>
-      </div>
-      
-      <div class="skills-container">
-        
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">🤖</span>
-            <h3 class="panel-title" data-i18n="skill_ai">Conoscenze Magistrali</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">Cloud Computing</span>
-            <span class="cyber-tag">Hadoop</span>
-            <span class="cyber-tag">Spark</span>
-            <span class="cyber-tag">Sviluppo in Kotlin</span>
-            <span class="cyber-tag">Reti per sensori IoT (IPv6, protocolli vari) </span>
-            <span class="cyber-tag">Sviluppo in Cooja di reti di sensori</span>
-            <span class="cyber-tag">Prompt Engineering</span>
-          </div>
-        </div>
-
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">💻</span>
-            <h3 class="panel-title" data-i18n="skill_prog">Linguaggi</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">C</span>
-            <span class="cyber-tag">C++</span>
-            <span class="cyber-tag">Kotlin</span>
-            <span class="cyber-tag">Python</span>
-            <span class="cyber-tag">JavaScript</span>
-            <span class="cyber-tag">PHP</span>
-            <span class="cyber-tag">HTML5 / CSS3</span>
-            <span class="cyber-tag">Verilog</span>
-            <span class="cyber-tag">Assembly x86</span>
-          </div>
-        </div>
-
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">☁️</span>
-            <h3 class="panel-title">Data &amp; Cloud</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">MySQL</span>
-            <span class="cyber-tag">PostgreSQL</span>
-            <span class="cyber-tag" data-i18n="skill_algo">Algoritmi e strutture dati</span>
-            <span class="cyber-tag" data-i18n="skill_net">Reti Informatiche</span>
-            <span class="cyber-tag">Docker e Docker Compose</span>
-          </div>
-        </div>
-
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">🔌</span>
-            <h3 class="panel-title" data-i18n="skill_iot">IoT &amp; Sistemi Embedded</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">Raspberry Pi</span>
-            <span class="cyber-tag">Contiki-NG</span>
-            <span class="cyber-tag">CoAP Protocol</span>
-            <span class="cyber-tag">HTTP/3 IoT</span>
-            <span class="cyber-tag" data-i18n="skill_iot_net">Reti IoT</span>
-            <span class="cyber-tag" data-i18n="skill_protocols">Protocolli di Rete</span>
-            <span class="cyber-tag">Otii Arc Analyzer</span>
-          </div>
-        </div>
-
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">🛠️</span>
-            <h3 class="panel-title" data-i18n="skill_tools">Strumenti &amp; OS</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">Linux</span>
-            <span class="cyber-tag">Git &amp; GitHub</span>
-            <span class="cyber-tag">Windows OS</span>
-            <span class="cyber-tag">macOS</span>
-            <span class="cyber-tag">Linux Ubuntu</span>
-            <span class="cyber-tag">VS Code</span>
-            <span class="cyber-tag">Microsoft Office</span>
-          </div>
-        </div>
-
-        <div class="skills-panel">
-          <div class="panel-header">
-            <span class="panel-icon">🎵</span>
-            <h3 class="panel-title" data-i18n="skill_media">Produzione Multimediale</h3>
-          </div>
-          <div class="skills-tags-wrap">
-            <span class="cyber-tag">FL Studio 20</span>
-            <span class="cyber-tag">Logic Pro X</span>
-            <span class="cyber-tag">Audio Engineering</span>
-            <span class="cyber-tag">iMovie</span>
-            <span class="cyber-tag">Movie Maker</span>
+      <div class="container" data-hero-step style="--d:620ms">
+        <div class="marquee" id="tech-marquee" aria-label="Tecnologie principali">
+          <div class="marquee-track">
+            <ul class="marquee-group">
+              <li>Python</li>
+              <li>FastAPI</li>
+              <li>React</li>
+              <li>MongoDB</li>
+              <li>Redis</li>
+              <li>Neo4j</li>
+              <li>LLM / AI Automation</li>
+              <li>Docker</li>
+              <li>Linux</li>
+                <li> Tailscale</li>
+              <li>Kotlin</li>
+              <li>SQLite &amp; MySQL</li>
+              <li>HTTP/3 &amp; QUIC</li>
+              <li>BPMN (Process Modeling)</li>
+              <li>Bonita</li>
+            </ul>
+            <ul class="marquee-group" aria-hidden="true">
+              <li>Python</li>
+              <li>FastAPI</li>
+              <li>React</li>
+              <li>MongoDB</li>
+              <li>Redis</li>
+              <li>Neo4j</li>
+              <li>LLM / AI Automation</li>
+              <li>Docker</li>
+              <li>Linux / Tailscale</li>
+              <li>Kotlin</li>
+              <li>SQLite &amp; MySQL</li>
+              <li>HTTP/3 &amp; QUIC</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="education">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="edu_label">Formazione</div>
-        <h2 class="section-title" data-i18n="edu_title">Percorso Accademico</h2>
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <div class="container">
+        <header class="section-header" data-reveal style="--d:0ms">
+          <h2 class="section-title" id="projects-heading" data-i18n="projects_title">Progetti</h2>
+          <p class="section-intro" data-i18n="projects_intro">
+            Repository open source su protocolli di rete, applicazioni web, mobile e machine learning.
+          </p>
+        </header>
+
+        <div class="projects-toolbar" data-reveal style="--d:80ms">
+          <div class="filter-bar" id="repo-filters" role="group" aria-label="Filtra per linguaggio">
+            <button type="button" class="chip-btn is-active" data-filter="all" data-i18n="filter_all">Tutti</button>
+            <button type="button" class="chip-btn" data-filter="Python">Python</button>
+            <button type="button" class="chip-btn" data-filter="Kotlin">Kotlin</button>
+            <button type="button" class="chip-btn" data-filter="JavaScript">JavaScript</button>
+            <button type="button" class="chip-btn" data-filter="C">C / C++</button>
+          </div>
+
+          <div class="search-box">
+            <input
+              type="search"
+              id="repo-search"
+              class="search-field"
+              placeholder="Cerca progetto…"
+              data-i18n-placeholder="search_placeholder"
+              aria-label="Cerca progetto"
+            >
+          </div>
+        </div>
+
+        <div class="projects-grid" id="repos-container" aria-live="polite">
+          <article class="project-card" data-reveal style="--d:100ms">
+            <a href="https://github.com/apepe11/Evalutation-of-Energy-Consumption-of-versions-of-HTTP-3" target="_blank" rel="noopener noreferrer" class="project-card-link">
+              <div class="project-media">
+                <img src="assets/raspberry-pi-b-top.jpg" width="1920" height="1287" alt="Scheda Raspberry Pi Model B+ vista dall’alto" loading="lazy" decoding="async">
+              </div>
+              <div class="project-body">
+                <div class="project-head">
+                  <h3 class="project-title">HTTP/3 su IoT</h3>
+                  <span class="project-lang">Python</span>
+                </div>
+                <p class="project-desc">Tesi triennale: misura del consumo energetico di HTTP/3 (Quiche, OpenSSL, Ngtcp2) su Raspberry Pi 3B+ con Otii Arc e analisi in Python.</p>
+                <span class="project-cta">Vedi progetto →</span>
+              </div>
+            </a>
+          </article>
+
+          <article class="project-card" data-reveal style="--d:170ms">
+            <a href="https://github.com/apepe11/HeartMusic" target="_blank" rel="noopener noreferrer" class="project-card-link">
+              <div class="project-media">
+                <img src="assets/triangular-wave-and-square-wave-on-oscilloscope.jpg" width="1498" height="1382" alt="Segnali su schermo di oscilloscopio Tektronix" loading="lazy" decoding="async">
+              </div>
+              <div class="project-body">
+                <div class="project-head">
+                  <h3 class="project-title">HeartMusic</h3>
+                  <span class="project-lang">Kotlin</span>
+                </div>
+                <p class="project-desc">App Android che legge battito cardiaco (Wear OS) e segnale EEG per suggerire playlist. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.</p>
+                <span class="project-cta">Vedi progetto →</span>
+              </div>
+            </a>
+          </article>
+
+          <article class="project-card" data-reveal style="--d:240ms">
+            <a href="https://github.com/apepe11/SmartHealth" target="_blank" rel="noopener noreferrer" class="project-card-link">
+              <div class="project-media">
+                <img src="assets/arduino-uno-board.jpg" width="1920" height="1444" alt="Scheda microcontrollore embedded vista dall’alto" loading="lazy" decoding="async">
+              </div>
+              <div class="project-body">
+                <div class="project-head">
+                  <h3 class="project-title">SmartHealth</h3>
+                  <span class="project-lang">C · Python</span>
+                </div>
+                <p class="project-desc">Monitoraggio remoto di battito e saturazione O₂ con sensori Contiki-NG via CoAP, backend Python su MySQL e interfaccia Tkinter.</p>
+                <span class="project-cta">Vedi progetto →</span>
+              </div>
+            </a>
+          </article>
+        </div>
       </div>
-      
-      <div class="edu-timeline">
-        
-        <div class="edu-item">
-          <div class="edu-date" data-i18n="edu_master_date">Mar 2026 — In corso</div>
-          <div class="edu-card">
-            <h3 class="edu-title" data-i18n="edu_master_title">Laurea Magistrale in AI &amp; Data Engineering</h3>
-            <div class="edu-school" data-i18n="edu_master_sub">Università di Pisa · AIDE</div>
-            <p class="edu-desc" data-i18n="edu_master_body">
-              Specializzazione focalizzata su intelligenza artificiale, analisi avanzata dei dati e sistemi software complessi.
-              Percorso d'eccellenza che combina le più recenti tecnologie AI con solide basi ingegneristiche.
+    </section>
+
+    <section id="experience" class="section" aria-labelledby="exp-heading">
+      <div class="container">
+        <header class="section-header" data-reveal style="--d:0ms">
+          <h2 class="section-title" id="exp-heading" data-i18n="exp_title">Esperienze</h2>
+          <p class="section-intro" data-i18n="exp_intro">
+            Software gestionale in produzione e cinque stagioni di servizio certificato in Basilicata.
+          </p>
+        </header>
+
+        <figure class="region-accent" data-reveal style="--d:70ms">
+          <img
+            src="assets/basilicata-paesaggio-presso-craco-matera.jpg"
+            width="1920"
+            height="1277"
+            alt="Colline della Basilicata"
+            loading="lazy"
+            decoding="async"
+            class="region-thumb"
+          >
+          <figcaption class="region-caption" data-i18n="exp_plate_caption">
+            Paterno di Lucania e Val d’Agri, Basilicata · territorio in cui si sono svolti entrambi gli incarichi.
+          </figcaption>
+        </figure>
+
+        <div class="stack-list">
+          <article class="entry-card" data-reveal style="--d:130ms">
+            <div class="entry-top">
+              <div>
+                <h3 class="entry-title" data-i18n="exp_dev_job">Gestionale Caseificio Petruzzi</h3>
+                <p class="entry-org">
+                  Caseificio Petruzzi Andrea S.r.l. ·
+                  <a href="https://caseificiopetruzzi.com" target="_blank" rel="noopener noreferrer" class="inline-link">caseificiopetruzzi.com</a>
+                </p>
+              </div>
+              <span class="entry-period" data-i18n="exp_dev_period">Piattaforma full-stack &amp; B2B</span>
+            </div>
+            <p class="entry-body" data-i18n="exp_dev_desc">
+              Piattaforma gestionale full-stack e portale clienti B2B (caseificiopetruzzi.com) con acquisizione automatica degli ordini da WhatsApp AI (parsing LLM) ed email. Include dashboard operative per produzione e confezionamento, direzione e autisti, aggiornamenti in tempo reale via SSE e sincronizzazione cloud bidirezionale con Passepartout Mexal ERP.
             </p>
-            <div class="badge-wrap">
-              <span class="edu-badge edu-badge-cyan" data-i18n="badge_ongoing">In corso</span>
-              <span class="edu-badge edu-badge-purple">AI · ML · Data</span>
-            </div>
-          </div>
-        </div>
+            <ul class="tag-row">
+              <li>Python</li>
+              <li>FastAPI</li>
+              <li>React</li>
+              <li>LLM / AI Automation</li>
+              <li>SSE</li>
+              <li>SQLite</li>
+              <li>Passepartout Mexal ERP</li>
+              <li>Docker</li>
+              <li>Linux / Tailscale</li>
+            </ul>
+          </article>
 
-        <div class="edu-item">
-          <div class="edu-date" data-i18n="edu_bach_date">Ott 2022 — Apr 2026</div>
-          <div class="edu-card">
-            <h3 class="edu-title" data-i18n="edu_bach_title">Laurea Triennale in Ingegneria Informatica (L-8)</h3>
-            <div class="edu-school" data-i18n="edu_bach_sub">Università di Pisa</div>
-            <p class="edu-desc" data-i18n="edu_bach_body">
-              Eccellente background quantitativo e tecnologico, con menzione speciale per gli esami ad alto impatto analitico
-              e progettuale. <strong>Tesi:</strong> valutazione del consumo energetico di diverse implementazioni del protocollo
-              HTTP/3 su dispositivi IoT (Raspberry Pi 3B+).
+          <article class="entry-card" data-reveal style="--d:210ms">
+            <div class="entry-top">
+              <div>
+                <h3 class="entry-title" data-i18n="exp_life_job">Bagnino BLS-AED</h3>
+                <p class="entry-org">Hotel Kiris (SA.TRO S.R.L.) · Viggiano</p>
+              </div>
+              <span class="entry-period" data-i18n="exp_life_period">Estati 2021–2025</span>
+            </div>
+            <p class="entry-body" data-i18n="exp_life_desc">
+              Sorveglianza e sicurezza in piscina con brevetto della Società Nazionale di Salvamento e abilitazione alla rianimazione cardiopolmonare BLS-AED.
             </p>
-            <div class="badge-wrap">
-              <span class="edu-badge edu-badge-purple" data-i18n="badge_thesis">Tesi: HTTP/3 su IoT</span>
-              <span class="edu-badge edu-badge-cyan">IoT · Embedded Systems</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="edu-item">
-          <div class="edu-date">2017 — 2022</div>
-          <div class="edu-card">
-            <h3 class="edu-title" data-i18n="edu_hs_title">Diploma di Liceo Scientifico — Scienze Applicate</h3>
-            <div class="edu-school">I.I.S. "G. Peano" · Marsiconuovo (PZ)</div>
-            <p class="edu-desc" data-i18n="edu_hs_body">
-              Percorso scientifico con orientamento tecnico-applicativo, base solida per gli studi ingegneristici successivi.
-              Per la tesi di maturità ho sviluppato un sito web per la somministrazione di questionari d'orientamento.
-            </p>
-            <div class="badge-wrap">
-              <span class="edu-badge edu-badge-cyan" style="background: rgba(255,255,255,0.03); color: var(--text-secondary); border-color: var(--border-glass);">Liceo Scientifico</span>
-            </div>
-          </div>
+            <ul class="tag-row">
+              <li data-i18n="tag_sns">Società Nazionale di Salvamento</li>
+              <li>BLS-AED</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="projects">
-      <div class="section-header">
-        <div class="section-subtitle">Open Source</div>
-        <h2 class="section-title" data-i18n="repo_title">I Miei Progetti GitHub</h2>
-      </div>
-
-      <div class="projects-controls">
-        <div class="search-input-wrapper">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="repo-search" class="search-input" placeholder="Cerca progetto..." data-i18n-placeholder="search_placeholder">
-        </div>
-        <div class="filter-buttons" id="repo-filters">
-          <button class="filter-btn active" data-filter="all" data-i18n="filter_all">Tutti</button>
-          <button class="filter-btn" data-filter="Python">Python</button>
-          <button class="filter-btn" data-filter="Kotlin">Kotlin</button>
-          <button class="filter-btn" data-filter="C">C / C++</button>
-        </div>
-      </div>
-
-      <div class="repos-grid" id="repos-container">
-        
-        <div class="skeleton-card">
-          <div class="skeleton-header">
-            <div class="skeleton-icon"></div>
-            <div class="skeleton-link"></div>
-          </div>
-          <div class="skeleton-title"></div>
-          <div class="skeleton-text-1"></div>
-          <div class="skeleton-text-2"></div>
-          <div class="skeleton-footer">
-            <div class="skeleton-lang"></div>
-            <div class="skeleton-stats"></div>
-          </div>
-        </div>
-        <div class="skeleton-card">
-          <div class="skeleton-header">
-            <div class="skeleton-icon"></div>
-            <div class="skeleton-link"></div>
-          </div>
-          <div class="skeleton-title"></div>
-          <div class="skeleton-text-1"></div>
-          <div class="skeleton-text-2"></div>
-          <div class="skeleton-footer">
-            <div class="skeleton-lang"></div>
-            <div class="skeleton-stats"></div>
-          </div>
-        </div>
-        <div class="skeleton-card">
-          <div class="skeleton-header">
-            <div class="skeleton-icon"></div>
-            <div class="skeleton-link"></div>
-          </div>
-          <div class="skeleton-title"></div>
-          <div class="skeleton-text-1"></div>
-          <div class="skeleton-text-2"></div>
-          <div class="skeleton-footer">
-            <div class="skeleton-lang"></div>
-            <div class="skeleton-stats"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="certifications">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="cert_label">Certificazioni</div>
-        <h2 class="section-title" data-i18n="cert_title">Corsi &amp; Certificazioni</h2>
-      </div>
-
-      <div class="certs-grid">
-        
-        <div class="cert-card">
-          <div class="cert-icon">🇬🇧</div>
-          <h3 class="cert-title">Cambridge B2</h3>
-          <p class="cert-desc" data-i18n="cert_cambridge">Cambridge Assessment English · Punteggio 158/160 · conseguita nel 2021</p>
-        </div>
-
-        <div class="cert-card">
-          <div class="cert-icon">🏆</div>
-          <h3 class="cert-title">EIPASS 7 Moduli</h3>
-          <p class="cert-desc" data-i18n="cert_eipass">European Informatics Passport — Certificazione delle competenze informatiche primarie, conseguita nel 2021</p>
-        </div>
-
-        <div class="cert-card">
-          <div class="cert-icon">📱</div>
-          <h3 class="cert-title">Samsung Let's App</h3>
-          <p class="cert-desc" data-i18n="cert_samsung">PCTO in collaborazione con Samsung, focalizzato sul design e sviluppo di app mobile (71 ore, 2020-2021)</p>
-        </div>
-
-        <div class="cert-card">
-          <div class="cert-icon">🏢</div>
-          <h3 class="cert-title">JA Italia &amp; ENI</h3>
-          <p class="cert-desc" data-i18n="cert_eni">Corporate University · Percorso formativo PCTO sulle dinamiche di impresa ed energetiche (2020-2021)</p>
-        </div>
-
-        <div class="cert-card">
-          <div class="cert-icon">🎮</div>
-          <h3 class="cert-title" data-i18n="cert_game_title">Gamification &amp; Algoritmi</h3>
-          <p class="cert-desc" data-i18n="cert_game_desc">Progetti PON focalizzati sul pensiero computazionale applicato e progettazione algoritmica (120 ore, 2019-2021)</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="experiences">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="exp_label">Esperienze</div>
-        <h2 class="section-title" data-i18n="exp_title">Esperienze Lavorative</h2>
-      </div>
-
-      <div class="exp-card">
-        <div class="exp-badge-icon">💻</div>
-        <div class="exp-info">
-          <h3 data-i18n="exp_dev_job">Sviluppo gestionale con AI</h3>
-          <div class="exp-place" data-i18n="exp_dev_where">Caseificio Petruzzi Andrea S.r.l.</div>
-          <p class="exp-desc" data-i18n="exp_dev_desc">
-            Progettazione e sviluppo di un software gestionale full-stack realizzato con <strong>React</strong> e <strong>SQLite</strong>. Il sistema integra le API di <strong>Google Gemini</strong> per l'analisi intelligente e l'estrazione automatica dei dati degli ordini, interfacciandosi con <strong>Evolution API</strong> per la gestione e ricezione automatizzata delle comunicazioni via WhatsApp.
+    <section id="education" class="section" aria-labelledby="edu-heading">
+      <div class="container">
+        <header class="section-header" data-reveal style="--d:0ms">
+          <h2 class="section-title" id="edu-heading" data-i18n="edu_title">Formazione e titoli</h2>
+          <p class="section-intro" data-i18n="edu_intro">
+            Studi ingegneristici all’Università di Pisa, competenze linguistiche e attestati tecnici.
           </p>
-          <div class="badge-wrap">
-            <span class="edu-badge edu-badge-cyan">React</span>
-            <span class="edu-badge edu-badge-purple">SQLite</span>
-            <span class="edu-badge edu-badge-cyan">Google Gemini</span>
-            <span class="edu-badge edu-badge-purple">Evolution API</span>
-            <span class="edu-badge edu-badge-cyan" data-i18n="badge_order_analysis">Analisi Ordini AI</span>
-          </div>
-        </div>
-      </div>
+        </header>
 
-      <div class="exp-card">
-        <div class="exp-badge-icon">🏊</div>
-        <div class="exp-info">
-          <h3 data-i18n="exp_job">Bagnino di Salvataggio</h3>
-          <div class="exp-place" data-i18n="exp_where">Hotel Kiris (SA.TRO S.R.L.) · Viggiano · Stagioni Estive 2021–2025</div>
-          <p class="exp-desc" data-i18n="exp_desc">
-            Brevetto ufficiale della Società Nazionale di Salvamento con abilitazione <strong>BLS-AED</strong>
-            (Rianimazione e Defibrillazione). Esperienza fondamentale per lo sviluppo di competenze relazionali e critiche:
-            gestione avanzata dello stress, tempestività decisionale in situazioni d'emergenza,
-            vigilanza attiva e alto senso di responsabilità.
-          </p>
-          <div class="badge-wrap">
-            <span class="edu-badge edu-badge-purple" data-i18n="badge_bls">BLS-AED Certificato</span>
-            <span class="edu-badge edu-badge-cyan" data-i18n="badge_emerg">Gestione Emergenze</span>
-          </div>
+        <div class="ledger-block" data-reveal style="--d:80ms">
+          <h3 class="ledger-heading" data-i18n="edu_group_academic">Percorso accademico</h3>
+          <ul class="ledger-list">
+            <li class="ledger-row" data-reveal style="--d:110ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="edu_master_title">Laurea Magistrale in AI &amp; Data Engineering</strong>
+                <span class="ledger-sub" data-i18n="edu_master_sub">Università di Pisa (AIDE) · Machine learning, Big Data e sistemi distribuiti</span>
+              </div>
+              <span class="ledger-date" data-i18n="edu_master_date">2026–oggi</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:160ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="edu_bach_title">Laurea Triennale in Ingegneria Informatica (L&#8209;8)</strong>
+                <span class="ledger-sub" data-i18n="edu_bach_sub">Università di Pisa · Tesi sul consumo energetico di HTTP/3 su Raspberry Pi 3B+</span>
+              </div>
+              <span class="ledger-date">2022–2026</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:210ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="edu_hs_title">Diploma di Liceo Scientifico · Scienze Applicate</strong>
+                <span class="ledger-sub" data-i18n="edu_hs_sub">I.I.S. G. Peano, Marsiconuovo (PZ) · Sito web per questionari di orientamento</span>
+              </div>
+              <span class="ledger-date">2017–2022</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="ledger-block" data-reveal style="--d:120ms">
+          <h3 class="ledger-heading" data-i18n="edu_group_creds">Lingue e attestati</h3>
+          <ul class="ledger-list">
+            <li class="ledger-row" data-reveal style="--d:140ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="lang_it_name">Italiano</strong>
+                <span class="ledger-sub" data-i18n="lang_it_note">Madrelingua in ambito accademico e professionale</span>
+              </div>
+              <span class="ledger-date" data-i18n="lang_it_tag">Nativo</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:180ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="lang_en_name">Inglese B2</strong>
+                <span class="ledger-sub" data-i18n="lang_en_note">Certificazione Cambridge Assessment English e idoneità Università di Pisa</span>
+              </div>
+              <span class="ledger-date">2021–2023</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:220ms">
+              <div class="ledger-main">
+                <strong class="ledger-title">EIPASS 7 Moduli</strong>
+                <span class="ledger-sub" data-i18n="cert_eipass">European Informatics Passport · Competenze informatiche</span>
+              </div>
+              <span class="ledger-date">2021</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:260ms">
+              <div class="ledger-main">
+                <strong class="ledger-title">Samsung Let’s App</strong>
+                <span class="ledger-sub" data-i18n="cert_samsung">Percorso PCTO su progettazione e sviluppo di app mobile</span>
+              </div>
+              <span class="ledger-date">2020–2021</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:300ms">
+              <div class="ledger-main">
+                <strong class="ledger-title">JA Italia &amp; ENI</strong>
+                <span class="ledger-sub" data-i18n="cert_eni">Corporate University · Dinamiche d’impresa e settore energetico</span>
+              </div>
+              <span class="ledger-date">2020–2021</span>
+            </li>
+            <li class="ledger-row" data-reveal style="--d:340ms">
+              <div class="ledger-main">
+                <strong class="ledger-title" data-i18n="cert_game_title">Gamification e Algoritmi</strong>
+                <span class="ledger-sub" data-i18n="cert_game_desc">Progetti PON su pensiero computazionale e progettazione algoritmica</span>
+              </div>
+              <span class="ledger-date">2019–2021</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section id="languages">
-      <div class="section-header">
-        <div class="section-subtitle" data-i18n="lang_label">Lingue</div>
-        <h2 class="section-title" data-i18n="lang_title">Competenze Linguistiche</h2>
-      </div>
-
-      <div class="langs-container">
-        
-        <div class="lang-card">
-          <div class="lang-header">
-            <div class="lang-flag-name">Italiano 🇮🇹</div>
-            <div class="lang-level-badge" data-i18n="lang_it_lvl">Madrelingua</div>
-          </div>
-          <p class="lang-detail" data-i18n="lang_it_note">Lingua madre utilizzata in ambito professionale, accademico e relazionale.</p>
-        </div>
-
-        <div class="lang-card">
-          <div class="lang-header">
-            <div class="lang-flag-name">Inglese 🇬🇧</div>
-            <div class="lang-level-badge">B2 — Upper Int</div>
-          </div>
-          <p class="lang-detail" data-i18n="lang_en_note">
-            Cambridge Assessment English · Punteggio 158/160 (2021)<br>
-            Idoneità linguistica accademica conseguita presso l'Università di Pisa (2023).
+    <section id="skills" class="section" aria-labelledby="skills-heading">
+      <div class="container">
+        <header class="section-header" data-reveal style="--d:0ms">
+          <h2 class="section-title" id="skills-heading" data-i18n="skills_title">Competenze</h2>
+          <p class="section-intro" data-i18n="skills_intro">
+            Linguaggi, database, framework e strumenti utilizzati in produzione e nei progetti universitari.
           </p>
+        </header>
+
+        <div class="skills-grid">
+          <article class="skill-panel" data-reveal style="--d:70ms">
+            <h3 class="skill-title" data-i18n="skill_prog">Linguaggi</h3>
+            <ul class="tag-row">
+              <li>Python</li>
+              <li>Kotlin</li>
+              <li>JavaScript</li>
+              <li>PHP</li>
+              <li>C</li>
+              <li>C++</li>
+              <li>HTML / CSS</li>
+            </ul>
+          </article>
+
+          <article class="skill-panel" data-reveal style="--d:140ms">
+            <h3 class="skill-title" data-i18n="skill_ai_web">AI, Backend &amp; Web</h3>
+            <ul class="tag-row">
+              <li>FastAPI</li>
+              <li>React</li>
+              <li>LLM / AI Automation</li>
+              <li>SSE</li>
+              <li>Hadoop</li>
+              <li>Spark</li>
+            </ul>
+          </article>
+
+          <article class="skill-panel" data-reveal style="--d:210ms">
+            <h3 class="skill-title" data-i18n="skill_db">Database</h3>
+            <ul class="tag-row">
+              <li>MongoDB</li>
+              <li>Redis</li>
+              <li>Neo4j</li>
+              <li>PostgreSQL</li>
+              <li>MySQL</li>
+              <li>SQLite</li>
+            </ul>
+          </article>
+
+          <article class="skill-panel" data-reveal style="--d:280ms">
+            <h3 class="skill-title" data-i18n="skill_infra">Infrastruttura &amp; Strumenti</h3>
+            <ul class="tag-row">
+              <li>Docker</li>
+              <li>Linux / Tailscale</li>
+              <li>Git</li>
+              <li>HTTP/3</li>
+              <li>Contiki-NG</li>
+              <li>Raspberry Pi</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <footer id="contact">
-    <div class="footer-container">
-      <div class="footer-logo">
-        <span>apepe</span>11
-      </div>
-      <p class="footer-quote" data-i18n="footer_title">Hai un progetto in mente?</p>
-      
-      <div class="footer-contact-details">
-        <a href="mailto:anthonypepe2004@gmail.com" class="footer-contact-link">anthonypepe2004@gmail.com</a>
-        <a href="tel:+393206043046" class="footer-contact-link" style="color: var(--text-secondary); font-size: 0.95rem;">+39 320 604 3046</a>
+  <footer id="contact" class="footer" aria-labelledby="contact-heading">
+    <div class="container footer-inner">
+      <header class="section-header" data-reveal style="--d:0ms">
+        <h2 class="section-title" id="contact-heading" data-i18n="contact_title">Contatti</h2>
+        <p class="section-intro" data-i18n="contact_intro">
+          Disponibile per collaborazioni tecniche, progetti software e opportunità in ambito AI e Data Engineering.
+        </p>
+      </header>
+
+      <div class="contact-actions" data-reveal style="--d:90ms">
+        <a href="mailto:anthonypepe2004@gmail.com" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-10 6L2 7"></path>
+          </svg>
+          <span>anthonypepe2004@gmail.com</span>
+        </a>
+        <a href="tel:+393206043046" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </a>
       </div>
 
-      <div class="footer-social-links">
-        <a href="https://github.com/apepe11" target="_blank" rel="noopener noreferrer" class="social-circle-link" title="GitHub">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-        </a>
-        <a href="https://www.instagram.com/antonio.html_?igsh=eHozMm5oYjRqYXM0&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-circle-link" title="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-        </a>
-        <a href="https://www.facebook.com/profile.php?id=100081818542246" target="_blank" rel="noopener noreferrer" class="social-circle-link" title="Facebook">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-        </a>
-      </div>
+      <ul class="social-row" data-reveal style="--d:170ms">
+        <li>
+          <a href="https://github.com/apepe11" target="_blank" rel="noopener noreferrer" class="social-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/antonio.html_?igsh=eHozMm5oYjRqYXM0&utm_source=qr" target="_blank" rel="noopener noreferrer" class="social-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Instagram</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.facebook.com/profile.php?id=100081818542246" target="_blank" rel="noopener noreferrer" class="social-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+            </svg>
+            <span>Facebook</span>
+          </a>
+        </li>
+      </ul>
 
-      <p class="footer-copyright" data-i18n="footer_copy">
-        © 2026 Antonio Pepe · Tutti i diritti riservati · <br>
-        <em>Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679</em>
-      </p>
+      <div class="footer-legal" data-reveal style="--d:240ms">
+        <p data-i18n="footer_copy">
+          © 2026 Antonio Pepe · Paterno di Lucania (PZ) e Pisa. Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679.
+        </p>
+      </div>
     </div>
   </footer>
-
 </body>
 </html>
