@@ -1,6 +1,5 @@
 const VALID_LANGS = ['it', 'en'];
-const EMAIL = 'anthonypepe2004@outlook.com';
-const REPO_COUNT_ENDPOINT = 'https://api.github.com/users/apepe04';
+const EMAIL = ['anthonypepe2004', 'outlook.com'].join('@');
 
 let currentLang = 'it';
 let activeTrack = 'all';
@@ -9,13 +8,12 @@ let revealObserver = null;
 let filterTimer = null;
 let searchTimer = null;
 let toastTimer = null;
-let lastArchTrigger = null;
 
 const translations = {
   it: {
     page_title: 'Antonio Pepe · Ingegnere Informatico',
     page_description:
-      'Antonio Pepe, ingegnere informatico e studente magistrale in AI & Data Engineering all’Università di Pisa. Sistemi in produzione, automazioni AI e applicazioni web.',
+      'Antonio Pepe, ingegnere informatico e studente magistrale in AI & Data Engineering all’Università di Pisa. Sistemi in produzione, automazioni AI e architetture distribuite.',
     skip_link: 'Vai al contenuto',
     nav_projects: 'Progetti',
     nav_experience: 'Esperienze',
@@ -30,69 +28,161 @@ const translations = {
     hero_summary:
       'Progetto e metto in produzione software per l’industria: gestionali, automazioni AI e servizi web.',
     btn_contact: 'Contattami',
-    hero_repos_label: 'GitHub',
-    hero_socials_label: 'Link rapidi',
+    btn_view_case: 'Vedi PetruzziManager',
+    hero_socials_label: 'Profili professionali',
     tech_label: 'Tecnologie principali',
 
     projects_title: 'Progetti',
     projects_intro:
-      'Sistemi in produzione, ricerca applicata e progetti open source. Ogni scheda apre il codice o lo schema di architettura.',
+      'Un sistema in produzione come caso studio principale, seguito da progetti di ricerca e sistemi distribuiti con problema, soluzione, risultato e ruolo.',
+
+    case_kicker: 'Caso studio · In produzione',
+    case_role:
+      'Ruolo: Sviluppatore Full-Stack & AI (progetto completo in autonomia) · Caseificio Petruzzi Andrea S.r.l.',
+    btn_live_portal: 'caseificiopetruzzi.com',
+    case_metrics_aria: 'Metriche operative',
+    metric_time_label: 'Inserimento ordini / giorno',
+    metric_time_val: '~40 min → ~5 min',
+    metric_intake_label: 'Canali automatizzati',
+    metric_intake_val: 'WhatsApp AI + Email + B2B',
+    metric_dash_label: 'Dashboard live (SSE)',
+    metric_dash_val: '3 reparti in tempo reale',
+    metric_sync_label: 'Operatività & ERP',
+    metric_sync_val: '24/7 · Sync Mexal ERP',
+
+    label_problem: 'Problema',
+    label_solution: 'Soluzione',
+    label_result: 'Risultato',
+
+    case_problem:
+      'Gli ordini B2B arrivavano in testo libero su WhatsApp ed email, richiedendo ~40 minuti al giorno di trascrizione manuale su fogli e gestionale con rischio di errori in produzione e spedizione.',
+    case_solution:
+      'Backend FastAPI con parser LLM strutturato e validazione catalogo, persistenza su SQLite (WAL), aggiornamento in tempo reale via Server-Sent Events per produzione, direzione e autisti, e sync cloud bidirezionale con Passepartout Mexal ERP.',
+    case_result:
+      'Tempo di inserimento ordini ridotto a ~5 minuti, portale clienti attivo su caseificiopetruzzi.com e operatività continua in produzione senza fogli di calcolo intermedi.',
+
+    arch_petruzzi_svg_title: 'Architettura di sistema di PetruzziManager',
+    arch_petruzzi_n1: 'Acquisizione',
+    arch_petruzzi_n1s: 'WhatsApp · Email',
+    arch_petruzzi_n1s2: 'Portale B2B',
+    arch_petruzzi_n2: 'FastAPI & LLM',
+    arch_petruzzi_n2s: 'Parsing ordini',
+    arch_petruzzi_n2s2: 'Validazione SKU',
+    arch_petruzzi_n3: 'SQLite & SSE',
+    arch_petruzzi_n3s: 'SQLite (WAL)',
+    arch_petruzzi_n3s2: 'Dashboard React live',
+    arch_petruzzi_n4: 'Cloud Sync',
+    arch_petruzzi_n4s2: 'Passepartout Mexal',
+    arch_petruzzi_caption:
+      'Flusso end-to-end in produzione: il codice e i dati aziendali restano privati.',
+
+    pinned_label: 'Repository GitHub selezionati',
     filter_group: 'Filtra i progetti',
     filter_all: 'Tutti',
-    filter_production: 'Produzione',
     filter_ai: 'AI & Dati',
     filter_systems: 'Sistemi',
+    filter_web: 'Web & Prodotto',
     search_placeholder: 'Cerca progetto…',
     search_aria: 'Cerca progetto',
     no_projects_found: 'Nessun progetto trovato.',
 
-    track_production: 'Produzione',
     track_ai: 'AI & Dati',
     track_systems: 'Sistemi',
-    private_label: 'Privato',
+    track_web: 'Web & Prodotto',
     btn_repo: 'Apri repository',
     btn_live_site: 'Sito live',
-    btn_architecture: 'Architettura',
 
-    proj_petruzzi_title: 'PetruzziManager',
-    proj_petruzzi_desc:
-      'Gestionale e portale B2B per Caseificio Petruzzi. Gli ordini arrivano da WhatsApp ed email, un parser LLM li trasforma in righe d’ordine, le dashboard di produzione si aggiornano via SSE e i dati restano allineati con l’ERP Passepartout Mexal.',
-    proj_noji_title: 'NoJI',
-    proj_noji_desc:
-      'Piattaforma di recruiting con un’unica API di candidatura e tre database specializzati: MongoDB per profili e CV, Neo4j per il grafo di competenze e candidati, Redis per sessioni e cache delle query.',
+    arch_noji_svg_title: 'Architettura poliglotta di NoJI: FastAPI su MongoDB, Neo4j e Redis',
+    arch_noji_n1: 'FastAPI REST API',
+    arch_noji_n1s: 'Unico punto d’accesso',
+    arch_noji_m: 'Profili & CV',
+    arch_noji_m2: 'Documenti JSON',
+    arch_noji_n: 'Grafo skill',
+    arch_noji_n2: 'Matching Cypher',
+    arch_noji_r: 'Sessioni',
+    arch_noji_r2: 'Cache query',
+    role_noji: 'Ruolo: Backend & data layer poliglotta (progetto di gruppo universitario)',
+    noji_p:
+      'Profili semistrutturati, relazioni tra competenze e ricerche rapide mal si adattano a un unico motore relazionale.',
+    noji_s:
+      'API FastAPI unificata su MongoDB (profili/CV), Neo4j (grafo competenze e candidati) e Redis (sessioni e cache).',
+    noji_r:
+      'Query di matching su grafo isolate dai documenti pesanti, con latenza ridotta tramite caching Redis.',
+    noji_private_reason:
+      'Repository privato: progetto accademico di Data Engineering attualmente in fase di valutazione.',
+
+    arch_http3_svg_title: 'Catena di misura energetica HTTP/3 su Raspberry Pi 3B+ e Otii Arc Pro',
+    arch_http3_chart: 'Profilazione energetica per stack QUIC / TLS',
     proj_http3_title: 'HTTP/3 su IoT',
-    proj_http3_desc:
-      'Tesi triennale: misura del consumo energetico di HTTP/3 (Quiche, OpenSSL, Ngtcp2) su Raspberry Pi 3B+ con Otii Arc e analisi in Python.',
-    proj_gpai_title: 'General Purpose AI',
-    proj_gpai_desc:
-      'Web app in JavaScript che usa un modello AI per trovare servizi e soluzioni pratiche ai problemi di casa: dal termosifone rotto a chi chiamare.',
-    proj_heartmusic_desc:
-      'App Android che legge battito cardiaco (Wear OS) e segnale EEG per suggerire playlist. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
-    proj_smarthealth_desc:
-      'Monitoraggio remoto di battito e saturazione O₂ con sensori Contiki-NG via CoAP, backend Python su MySQL e interfaccia Tkinter.',
-    proj_meetingme_desc:
-      'Sito vetrina e presentazione commerciale di MeetingMe, hub per standup Scrum che gira interamente in LAN: architettura air-gapped, WebRTC P2P e pagine prezzi.',
+    role_http3: 'Ruolo: Autore unico · Tesi triennale, Università di Pisa',
+    http3_p:
+      'L’impatto energetico reale delle diverse implementazioni QUIC/HTTP/3 su hardware IoT vincolato è poco documentato.',
+    http3_s:
+      'Banco di misura replicabile su Raspberry Pi 3B+ con Otii Arc Pro, confrontando Quiche, OpenSSL e ngtcp2 con script Python.',
+    http3_r:
+      'Dataset comparativo di consumo per handshake e trasferimenti HTTP/3 pubblicato come repository open source.',
+
+    arch_hm_svg_title: 'Pipeline biometrica HeartMusic da Wear OS ed EEG alle playlist',
+    role_heartmusic: 'Ruolo: Sviluppo Android & backend Flask (progetto di gruppo universitario)',
+    hm_p:
+      'Le playlist statiche non si adattano in tempo reale allo stato fisiologico dell’utente durante studio o attività.',
+    hm_s:
+      'App Kotlin/Jetpack Compose integrata con sensori Wear OS e flussi EEG, collegata a un backend Flask + PostgreSQL in Docker.',
+    hm_r:
+      'Raccomandazione adattiva delle tracce guidata da battito cardiaco e stato mentale, con cronologia sessioni salvata.',
+
+    arch_gpai_svg_title: 'Flusso di triage AI per la manutenzione domestica',
+    arch_gpai_n1: 'Segnalazione',
+    arch_gpai_n1s: 'Guasto in casa',
+    arch_gpai_n1s2: 'Testo libero',
+    arch_gpai_n2s: 'Diagnosi rapida',
+    arch_gpai_n2s2: 'Urgenza & categoria',
+    arch_gpai_n3: 'Piano d’azione',
+    arch_gpai_n3s: 'Check fai-da-te',
+    arch_gpai_n3s2: 'Tecnico indicato',
+    proj_gpai_title: 'Assistente AI Manutenzione Domestica',
+    role_gpai: 'Ruolo: Sviluppo frontend & integrazione LLM (progetto di gruppo universitario)',
+    gpai_p:
+      'Davanti a un guasto domestico è difficile capire subito se intervenire in sicurezza o quale tecnico contattare.',
+    gpai_s:
+      'Web app JavaScript con prompt strutturato per classificare il problema, suggerire verifiche preliminari e indirizzare al servizio giusto.',
+    gpai_r:
+      'Prototipo funzionante con flusso guidato in linguaggio naturale dal sintomo alla lista di azioni pratiche.',
+
+    arch_mm_svg_title: 'Architettura LAN air-gapped WebRTC P2P di MeetingMe',
+    role_meetingme: 'Ruolo: Design & sviluppo sito prodotto',
+    mm_p:
+      'I team in reti isolate necessitano di standup audio/video locali senza dipendenze cloud esterne.',
+    mm_s:
+      'Sito prodotto e documentazione commerciale per l’hub Scrum in LAN con architettura air-gapped, WebRTC P2P e piani licenza.',
+    mm_r:
+      'Landing leggera pubblicata su GitHub Pages con posizionamento tecnico chiaro e caricamento istantaneo.',
+
+    arch_sh_svg_title: 'Architettura IoT SmartHealth con Contiki-NG, CoAP e MySQL',
+    arch_sh_n3s: 'Monitor clinico',
+    arch_sh_n3s2: 'Soglie & alert',
+    role_smarthealth: 'Ruolo: Nodi Contiki-NG & backend Python (progetto di gruppo universitario)',
+    sh_p:
+      'Raccogliere parametri vitali da sensori a bassa potenza con overhead di rete minimo e alert immediati.',
+    sh_s:
+      'Rete di nodi Contiki-NG su protocollo CoAP collegata a un collector Python su MySQL e console Tkinter.',
+    sh_r:
+      'Telemetria continua di battito e SpO₂ con persistenza storica e segnalazione automatica fuori soglia.',
 
     alt_portrait: 'Ritratto di Antonio Pepe',
-    alt_rpi: 'Scheda Raspberry Pi Model B+ vista dall’alto',
-    alt_scope: 'Segnali su schermo di oscilloscopio Tektronix',
-    alt_board: 'Scheda microcontrollore embedded vista dall’alto',
     alt_basilicata: 'Colline della Basilicata',
 
     exp_title: 'Esperienze',
-    exp_intro:
-      'Software gestionale in produzione e cinque stagioni di servizio certificato in Basilicata.',
-    exp_plate_caption:
-      'Paterno di Lucania e Val d’Agri, Basilicata · territorio in cui si sono svolti entrambi gli incarichi.',
-    exp_dev_job: 'Gestionale Caseificio Petruzzi',
-    exp_dev_period: 'Piattaforma full-stack & B2B',
+    exp_intro: 'Sviluppo software e automazione AI in produzione per l’industria alimentare.',
+    exp_dev_job: 'Software Developer & AI Engineer (Freelance)',
+    exp_dev_period: 'In produzione · Full-Stack & AI',
     exp_dev_desc:
-      'Piattaforma gestionale full-stack e portale clienti B2B (caseificiopetruzzi.com) con acquisizione automatica degli ordini da WhatsApp AI (parsing LLM) ed email. Include dashboard operative per produzione e confezionamento, direzione e autisti, aggiornamenti in tempo reale via SSE e sincronizzazione cloud bidirezionale con Passepartout Mexal ERP.',
-    exp_life_job: 'Bagnino BLS-AED',
-    exp_life_period: 'Estati 2021–2025',
-    exp_life_desc:
-      'Sorveglianza e sicurezza in piscina con brevetto della Società Nazionale di Salvamento e abilitazione alla rianimazione cardiopolmonare BLS-AED.',
-    tag_sns: 'Società Nazionale di Salvamento',
+      'Progettazione, sviluppo e messa in produzione di PetruzziManager e del portale B2B caseificiopetruzzi.com: acquisizione automatica ordini da WhatsApp AI (parsing LLM) ed email, dashboard live via SSE per produzione, direzione e autisti, e sincronizzazione bidirezionale con Passepartout Mexal ERP.',
+    exp_plate_caption:
+      'Paterno di Lucania e Val d’Agri, Basilicata · sede del progetto industriale in produzione.',
+    exp_other_label: 'Altre esperienze:',
+    exp_other_text:
+      'Bagnino BLS-AED certificato SNS presso Hotel Kiris, Viggiano (5 stagioni estive, 2021–2025).',
 
     edu_title: 'Formazione e titoli',
     edu_intro:
@@ -121,62 +211,27 @@ const translations = {
 
     skills_title: 'Competenze',
     skills_intro:
-      'Linguaggi, database, framework e strumenti utilizzati in produzione e nei progetti universitari.',
-    skill_prog: 'Linguaggi',
-    skill_ai_web: 'AI, Backend & Web',
-    skill_db: 'Database',
-    skill_infra: 'Infrastruttura & Strumenti',
+      'Distinzione netta tra tecnologie usate ogni giorno in produzione e stack approfonditi in progetti distribuiti e accademici.',
+    skill_tier_prod: 'Uso quotidiano / Produzione',
+    skill_tier_prod_sub: 'Stack con cui progetto, rilascio e mantengo software reale.',
+    skill_tier_acad: 'Progetti & Sistemi Distribuiti',
+    skill_tier_acad_sub:
+      'Database NoSQL, Big Data, ML e protocolli di rete usati in ricerca e corsi magistrali.',
 
     contact_title: 'Contatti',
     contact_intro:
       'Disponibile per collaborazioni tecniche, progetti software e opportunità in ambito AI e Data Engineering.',
     btn_copy_email: 'Copia email',
-    btn_call: 'Telefono',
+    btn_copy_email_full: 'Copia indirizzo email',
+    btn_write_email: 'Scrivi email',
     toast_copied: 'Copiata',
-    social_label: 'Profili',
-    credits_label: 'Foto',
     footer_copy:
-      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) e Pisa. Autorizzo il trattamento dei dati personali ai sensi del D.Lgs. 196/2003 e GDPR 2016/679.',
-
-    arch_close: 'Chiudi',
-    arch_petruzzi_lede:
-      'Come un ordine che arriva su WhatsApp diventa una riga di produzione, senza passare da un foglio di calcolo.',
-    arch_noji_lede:
-      'Profili, CV e competenze hanno forme diverse. Tre database se ne occupano, l’API resta una sola.',
-    arch_http3_lede:
-      'La catena di misura della tesi: carico HTTP/3 sul Raspberry Pi, consumo elettrico letto dall’Otii Arc.',
-    arch_private_note:
-      'Codice e dati restano privati; lo schema mostra i componenti principali.',
-    arch_thesis_note: 'Tesi di laurea triennale. Il codice è pubblico su GitHub.',
-
-    arch_petruzzi_svg_title: 'Schema di architettura di PetruzziManager',
-    arch_petruzzi_n1: 'Ordini in ingresso',
-    arch_petruzzi_n1s: 'WhatsApp · Email',
-    arch_petruzzi_n2: 'Parser ordini',
-    arch_petruzzi_n2s: 'FastAPI · LLM',
-    arch_petruzzi_n3: 'Dati e dashboard',
-    arch_petruzzi_n3s: 'SQLite (WAL) · SSE in tempo reale',
-    arch_petruzzi_n4: 'Sincronizzazione bidirezionale',
-    arch_petruzzi_n4s: 'Portale B2B · ERP Passepartout Mexal',
-
-    arch_noji_svg_title: 'Schema di architettura di NoJI',
-    arch_noji_n1: 'API candidature',
-    arch_noji_n1s: 'FastAPI · REST',
-    arch_noji_g: 'Livello dati poliglotta',
-    arch_noji_m: 'Profili e CV',
-    arch_noji_n: 'Competenze e candidati',
-    arch_noji_r: 'Sessioni e cache delle query',
-
-    arch_http3_svg_title: 'Schema di architettura del benchmark HTTP/3',
-    arch_http3_n1: 'Generatore di carico',
-    arch_http3_n1s: 'Python · richieste HTTP/3',
-    arch_http3_n2s: 'OpenSSL · Quiche · ngtcp2',
-    arch_http3_n3s: 'Profilazione hardware dei consumi'
+      '© 2026 Antonio Pepe · Pisa & Basilicata · Nessun cookie di profilazione proprietario.'
   },
   en: {
     page_title: 'Antonio Pepe · Computer Engineer',
     page_description:
-      'Antonio Pepe, computer engineer and MSc student in AI & Data Engineering at the University of Pisa. Production systems, AI automation and web applications.',
+      'Antonio Pepe, computer engineer and M.Sc. student in AI & Data Engineering at the University of Pisa. Production systems, AI automation and distributed architectures.',
     skip_link: 'Skip to content',
     nav_projects: 'Projects',
     nav_experience: 'Experience',
@@ -191,69 +246,161 @@ const translations = {
     hero_summary:
       'I design and ship software for industry: management platforms, AI automation and web services.',
     btn_contact: 'Contact me',
-    hero_repos_label: 'GitHub',
-    hero_socials_label: 'Quick links',
-    tech_label: 'Main technologies',
+    btn_view_case: 'View Case Study',
+    hero_socials_label: 'Professional profiles',
+    tech_label: 'Core technologies',
 
     projects_title: 'Projects',
     projects_intro:
-      'Production systems, applied research and open-source projects. Each card opens the code or the architecture diagram.',
+      'A production system as flagship case study, followed by applied research and distributed projects framed by problem, solution, result and role.',
+
+    case_kicker: 'Flagship Case Study · In Production',
+    case_role:
+      'Role: Solo Full-Stack & AI Engineer · Caseificio Petruzzi Andrea S.r.l.',
+    btn_live_portal: 'caseificiopetruzzi.com',
+    case_metrics_aria: 'Operational metrics',
+    metric_time_label: 'Daily order entry time',
+    metric_time_val: '~40 min → ~5 min',
+    metric_intake_label: 'Automated channels',
+    metric_intake_val: 'WhatsApp AI + Email + B2B',
+    metric_dash_label: 'Live SSE dashboards',
+    metric_dash_val: '3 real-time departments',
+    metric_sync_label: 'Operations & ERP',
+    metric_sync_val: '24/7 · Mexal ERP Sync',
+
+    label_problem: 'Problem',
+    label_solution: 'Solution',
+    label_result: 'Result',
+
+    case_problem:
+      'B2B orders arrived as unstructured WhatsApp messages and emails, requiring ~40 minutes daily of manual transcription across spreadsheets and ERP with high error risk in production and delivery.',
+    case_solution:
+      'FastAPI backend with structured LLM parsing and SKU validation, SQLite (WAL) persistence, real-time Server-Sent Events dashboards for production, management and drivers, plus bidirectional cloud sync with Passepartout Mexal ERP.',
+    case_result:
+      'Order entry cut to ~5 minutes per day, live B2B portal running on caseificiopetruzzi.com, and continuous 24/7 production operation with zero intermediate spreadsheets.',
+
+    arch_petruzzi_svg_title: 'PetruzziManager system architecture diagram',
+    arch_petruzzi_n1: 'Order Intake',
+    arch_petruzzi_n1s: 'WhatsApp · Email',
+    arch_petruzzi_n1s2: 'B2B Portal',
+    arch_petruzzi_n2: 'FastAPI & LLM',
+    arch_petruzzi_n2s: 'LLM Parser',
+    arch_petruzzi_n2s2: 'SKU Validation',
+    arch_petruzzi_n3: 'SQLite & SSE',
+    arch_petruzzi_n3s: 'SQLite (WAL)',
+    arch_petruzzi_n3s2: 'Live React Views',
+    arch_petruzzi_n4: 'Cloud Sync',
+    arch_petruzzi_n4s2: 'Passepartout Mexal',
+    arch_petruzzi_caption:
+      'End-to-end production dataflow: proprietary source code and company records stay private.',
+
+    pinned_label: 'Curated GitHub repositories',
     filter_group: 'Filter projects',
     filter_all: 'All',
-    filter_production: 'Production',
     filter_ai: 'AI & Data',
     filter_systems: 'Systems',
+    filter_web: 'Web & Product',
     search_placeholder: 'Search projects…',
     search_aria: 'Search projects',
     no_projects_found: 'No projects found.',
 
-    track_production: 'Production',
     track_ai: 'AI & Data',
     track_systems: 'Systems',
-    private_label: 'Private',
+    track_web: 'Web & Product',
     btn_repo: 'Open repository',
     btn_live_site: 'Live site',
-    btn_architecture: 'Architecture',
 
-    proj_petruzzi_title: 'PetruzziManager',
-    proj_petruzzi_desc:
-      'Management platform and B2B portal for Caseificio Petruzzi. Orders arrive from WhatsApp and email, an LLM parser turns them into order lines, production dashboards update over SSE, and data stays in sync with the Passepartout Mexal ERP.',
-    proj_noji_title: 'NoJI',
-    proj_noji_desc:
-      'Recruiting platform with a single application API and three specialised databases: MongoDB for profiles and resumes, Neo4j for the skill and candidate graph, Redis for sessions and query caching.',
+    arch_noji_svg_title: 'NoJI polyglot architecture: FastAPI over MongoDB, Neo4j and Redis',
+    arch_noji_n1: 'FastAPI REST API',
+    arch_noji_n1s: 'Single entry point',
+    arch_noji_m: 'Profiles & CVs',
+    arch_noji_m2: 'JSON documents',
+    arch_noji_n: 'Skill graph',
+    arch_noji_n2: 'Cypher matching',
+    arch_noji_r: 'Sessions',
+    arch_noji_r2: 'Query cache',
+    role_noji: 'Role: Backend & polyglot data layer (university team project)',
+    noji_p:
+      'Semi-structured resumes, skill relationships, and fast session lookups fit poorly inside a single relational engine.',
+    noji_s:
+      'Unified FastAPI service over MongoDB (profiles & CVs), Neo4j (skill-candidate graph), and Redis (sessions & query cache).',
+    noji_r:
+      'Graph matching queries isolated from heavy document payloads, with lower read latency via Redis caching.',
+    noji_private_reason:
+      'Private repository: academic database engineering project currently under evaluation.',
+
+    arch_http3_svg_title: 'HTTP/3 energy measurement pipeline on Raspberry Pi 3B+ and Otii Arc Pro',
+    arch_http3_chart: 'Energy profiling across QUIC / TLS stacks',
     proj_http3_title: 'HTTP/3 on IoT',
-    proj_http3_desc:
-      "Bachelor's thesis: energy consumption benchmarks of HTTP/3 (Quiche, OpenSSL, Ngtcp2) on Raspberry Pi 3B+ using Otii Arc and Python analysis.",
-    proj_gpai_title: 'General Purpose AI',
-    proj_gpai_desc:
-      'JavaScript web app that uses an AI model to turn household problems into practical services and fixes: from a broken radiator to who to call.',
-    proj_heartmusic_desc:
-      'Android app reading heart rate (Wear OS) and EEG signals to recommend playlists. Stack: Kotlin, Jetpack Compose, Flask, PostgreSQL, Docker.',
-    proj_smarthealth_desc:
-      'Remote heart rate and O₂ monitoring using Contiki-NG sensors over CoAP, a Python and MySQL backend, and a Tkinter monitor.',
-    proj_meetingme_desc:
-      'Marketing site for MeetingMe, a Scrum standup hub that runs entirely on the local network: air-gapped architecture, peer-to-peer WebRTC and pricing pages.',
+    role_http3: "Role: Sole author · Bachelor's thesis, University of Pisa",
+    http3_p:
+      'Real-world energy overhead of competing QUIC/HTTP/3 stacks on constrained IoT hardware is rarely measured.',
+    http3_s:
+      'Reproducible benchmark rig on Raspberry Pi 3B+ with Otii Arc Pro comparing Quiche, OpenSSL, and ngtcp2 via Python scripts.',
+    http3_r:
+      'Comparative energy dataset across HTTP/3 handshakes and transfers published as an open-source repository.',
+
+    arch_hm_svg_title: 'HeartMusic biometric pipeline from Wear OS and EEG to playlists',
+    role_heartmusic: 'Role: Android & Flask backend developer (university team project)',
+    hm_p:
+      'Static playlists do not adapt in real time to a user’s physiological state while studying or exercising.',
+    hm_s:
+      'Kotlin/Jetpack Compose Android app reading Wear OS heart rate and EEG streams, backed by Flask and PostgreSQL in Docker.',
+    hm_r:
+      'Adaptive track recommendations driven by live heart rate and focus state, with persisted session history.',
+
+    arch_gpai_svg_title: 'AI triage flow for home maintenance issues',
+    arch_gpai_n1: 'Issue Report',
+    arch_gpai_n1s: 'Home fault',
+    arch_gpai_n1s2: 'Free text',
+    arch_gpai_n2s: 'Fast triage',
+    arch_gpai_n2s2: 'Urgency & trade',
+    arch_gpai_n3: 'Action Plan',
+    arch_gpai_n3s: 'Safe DIY checks',
+    arch_gpai_n3s2: 'Right specialist',
+    proj_gpai_title: 'Home Maintenance Triage AI',
+    role_gpai: 'Role: Frontend & LLM integration developer (university team project)',
+    gpai_p:
+      'When something breaks at home, it is hard to tell whether a quick check is safe or which specialist to call.',
+    gpai_s:
+      'JavaScript web app with structured LLM prompting to classify household faults, suggest safe checks, and route to the right service.',
+    gpai_r:
+      'Working natural-language triage prototype turning symptom descriptions into concrete next steps.',
+
+    arch_mm_svg_title: 'MeetingMe air-gapped LAN WebRTC P2P architecture',
+    role_meetingme: 'Role: Product site design & development',
+    mm_p:
+      'Teams on isolated networks need local audio/video standups without external cloud dependencies.',
+    mm_s:
+      'Product website and technical positioning for a LAN-only Scrum hub built on air-gapped WebRTC P2P.',
+    mm_r:
+      'Lightweight site shipped on GitHub Pages with clear architecture messaging and instant load times.',
+
+    arch_sh_svg_title: 'SmartHealth IoT architecture with Contiki-NG, CoAP and MySQL',
+    arch_sh_n3s: 'Clinical monitor',
+    arch_sh_n3s2: 'Thresholds & alerts',
+    role_smarthealth: 'Role: Contiki-NG nodes & Python backend (university team project)',
+    sh_p:
+      'Collect vital signs from low-power sensors with minimal network overhead and immediate threshold alerts.',
+    sh_s:
+      'Contiki-NG sensor network over CoAP feeding a Python collector, MySQL database, and Tkinter monitoring console.',
+    sh_r:
+      'Continuous heart-rate and SpO₂ telemetry with historical logging and automatic out-of-range alerts.',
 
     alt_portrait: 'Portrait of Antonio Pepe',
-    alt_rpi: 'Top view of a Raspberry Pi Model B+ circuit board',
-    alt_scope: 'Triangle and square wave signals on a Tektronix oscilloscope screen',
-    alt_board: 'Overhead view of an embedded microcontroller board',
     alt_basilicata: 'Hills of Basilicata',
 
     exp_title: 'Experience',
-    exp_intro:
-      'Production management software and five summer seasons of certified service in Basilicata.',
-    exp_plate_caption:
-      'Paterno di Lucania and Val d’Agri, Basilicata · where both work roles took place.',
-    exp_dev_job: 'Caseificio Petruzzi Management Platform',
-    exp_dev_period: 'Full-stack platform & B2B',
+    exp_intro: 'Production software engineering and AI automation for the food industry.',
+    exp_dev_job: 'Software Developer & AI Engineer (Freelance)',
+    exp_dev_period: 'In Production · Full-Stack & AI',
     exp_dev_desc:
-      'Full-stack management platform and B2B customer portal (caseificiopetruzzi.com) with automated order intake via WhatsApp AI (LLM parsing) and email. Features dedicated operational dashboards for production and packaging, management, and delivery drivers, real-time SSE updates, and bidirectional cloud sync with Passepartout Mexal ERP.',
-    exp_life_job: 'BLS-AED lifeguard',
-    exp_life_period: 'Summers 2021–2025',
-    exp_life_desc:
-      'Pool supervision and emergency readiness certified by the Italian National Lifesaving Society with BLS-AED resuscitation qualification.',
-    tag_sns: 'Italian National Lifesaving Society',
+      'Architected, built, and deployed PetruzziManager and the B2B portal caseificiopetruzzi.com: automated WhatsApp AI (LLM parsing) and email order intake, live SSE dashboards for production, management, and drivers, and bidirectional sync with Passepartout Mexal ERP.',
+    exp_plate_caption:
+      'Paterno di Lucania & Val d’Agri, Basilicata · home of the production industrial deployment.',
+    exp_other_label: 'Other Experience:',
+    exp_other_text:
+      'Certified BLS-AED Lifeguard (SNS) at Hotel Kiris, Viggiano (5 summer seasons, 2021–2025).',
 
     edu_title: 'Education & credentials',
     edu_intro:
@@ -284,56 +431,22 @@ const translations = {
 
     skills_title: 'Skills',
     skills_intro:
-      'Languages, databases, frameworks, and tools used in production and university projects.',
-    skill_prog: 'Languages',
-    skill_ai_web: 'AI, Backend & Web',
-    skill_db: 'Databases',
-    skill_infra: 'Infrastructure & Tools',
+      'Clear separation between tools used daily in production and stacks applied in distributed and academic projects.',
+    skill_tier_prod: 'Production & Daily Stack',
+    skill_tier_prod_sub: 'Tools I use to design, ship, and maintain production software.',
+    skill_tier_acad: 'Academic & Distributed Systems',
+    skill_tier_acad_sub:
+      'NoSQL databases, Big Data, ML, and network protocols used in research and M.Sc. projects.',
 
     contact_title: 'Contact',
     contact_intro:
       'Available for technical collaborations, software projects, and AI or Data Engineering roles.',
     btn_copy_email: 'Copy email',
-    btn_call: 'Phone',
+    btn_copy_email_full: 'Copy email address',
+    btn_write_email: 'Write email',
     toast_copied: 'Copied',
-    social_label: 'Profiles',
-    credits_label: 'Photos',
     footer_copy:
-      '© 2026 Antonio Pepe · Paterno di Lucania (PZ) and Pisa, Italy. Personal data processing authorized under Legislative Decree 196/2003 and GDPR 2016/679.',
-
-    arch_close: 'Close',
-    arch_petruzzi_lede:
-      'How an order sent on WhatsApp becomes a production line item without passing through a spreadsheet.',
-    arch_noji_lede:
-      'Profiles, resumes and skills have different shapes. Three databases handle them; the API stays one.',
-    arch_http3_lede:
-      'The measurement chain from the thesis: HTTP/3 load on the Raspberry Pi, power draw read by the Otii Arc.',
-    arch_private_note: 'Code and data stay private; the diagram shows the main components.',
-    arch_thesis_note: "Bachelor's thesis. The code is public on GitHub.",
-
-    arch_petruzzi_svg_title: 'PetruzziManager architecture diagram',
-    arch_petruzzi_n1: 'Order intake',
-    arch_petruzzi_n1s: 'WhatsApp · Email',
-    arch_petruzzi_n2: 'Order parser',
-    arch_petruzzi_n2s: 'FastAPI · LLM',
-    arch_petruzzi_n3: 'Data & dashboards',
-    arch_petruzzi_n3s: 'SQLite (WAL) · real-time SSE',
-    arch_petruzzi_n4: 'Bidirectional sync',
-    arch_petruzzi_n4s: 'B2B portal · Passepartout Mexal ERP',
-
-    arch_noji_svg_title: 'NoJI architecture diagram',
-    arch_noji_n1: 'Application API',
-    arch_noji_n1s: 'FastAPI · REST',
-    arch_noji_g: 'Polyglot data layer',
-    arch_noji_m: 'Profiles & resumes',
-    arch_noji_n: 'Skills & candidate graph',
-    arch_noji_r: 'Sessions & query cache',
-
-    arch_http3_svg_title: 'HTTP/3 benchmark architecture diagram',
-    arch_http3_n1: 'Client load generator',
-    arch_http3_n1s: 'Python · HTTP/3 requests',
-    arch_http3_n2s: 'OpenSSL · Quiche · ngtcp2',
-    arch_http3_n3s: 'Hardware power profiling'
+      '© 2026 Antonio Pepe · Pisa & Basilicata · No first-party profiling cookies.'
   }
 };
 
@@ -422,7 +535,6 @@ function applyFilters(animate = true) {
       card.classList.remove('is-filtering-out', 'is-filtering-in');
 
       if (visible) {
-        // A filtered-in card must never wait on a scroll observer.
         if (card.hasAttribute('data-reveal') && !card.classList.contains('is-in')) {
           card.classList.add('is-in');
         }
@@ -476,55 +588,7 @@ function initFilters() {
     }, 140);
   });
 
-  // A filter left active when the page loads (back/forward cache) is re-applied.
   if (activeTrack !== 'all') applyFilters(false);
-}
-
-function openArchitecture(key, trigger) {
-  const dialog = document.getElementById('arch-dialog');
-  if (!dialog) return;
-
-  const panels = dialog.querySelectorAll('[data-arch-panel]');
-  let activePanel = null;
-
-  panels.forEach((panel) => {
-    const match = panel.dataset.archPanel === key;
-    panel.hidden = !match;
-    if (match) activePanel = panel;
-  });
-
-  const title = activePanel?.querySelector('.arch-title');
-  if (title?.id) dialog.setAttribute('aria-labelledby', title.id);
-  else dialog.removeAttribute('aria-labelledby');
-
-  lastArchTrigger = trigger || null;
-
-  if (typeof dialog.showModal === 'function') dialog.showModal();
-  else dialog.setAttribute('open', '');
-}
-
-function initArchitecture() {
-  const dialog = document.getElementById('arch-dialog');
-  if (!dialog) return;
-
-  document.querySelectorAll('[data-arch]').forEach((btn) => {
-    btn.addEventListener('click', () => openArchitecture(btn.dataset.arch, btn));
-  });
-
-  const close = () => {
-    if (typeof dialog.close === 'function') dialog.close();
-    else dialog.removeAttribute('open');
-  };
-
-  document.getElementById('arch-close')?.addEventListener('click', close);
-
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) close();
-  });
-
-  dialog.addEventListener('close', () => {
-    lastArchTrigger?.focus();
-  });
 }
 
 function showToast(message) {
@@ -564,8 +628,14 @@ async function copyEmail() {
   if (copied) showToast(translations[currentLang].toast_copied);
 }
 
-function initCopyEmail() {
-  document.getElementById('copy-email')?.addEventListener('click', copyEmail);
+function initEmailProtection() {
+  document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+    btn.addEventListener('click', copyEmail);
+  });
+
+  document.getElementById('open-email')?.addEventListener('click', () => {
+    window.location.href = `mailto:${EMAIL}`;
+  });
 }
 
 function initControls() {
@@ -598,8 +668,7 @@ function initControls() {
   });
 
   initFilters();
-  initArchitecture();
-  initCopyEmail();
+  initEmailProtection();
 }
 
 function initMotion() {
@@ -645,25 +714,6 @@ function initMotion() {
   }
 }
 
-async function loadGitHubStats() {
-  const countEl = document.getElementById('github-repos-count');
-  if (!countEl) return;
-
-  try {
-    const res = await fetch(REPO_COUNT_ENDPOINT, {
-      headers: { Accept: 'application/vnd.github+json' }
-    });
-    if (!res.ok) return;
-
-    const data = await res.json();
-    if (Number.isInteger(data.public_repos)) {
-      countEl.textContent = String(data.public_repos);
-    }
-  } catch {
-    // Keep the static fallback count when offline or rate-limited.
-  }
-}
-
 document.addEventListener('DOMContentLoaded', () => {
   let savedLang = 'it';
   try {
@@ -673,5 +723,4 @@ document.addEventListener('DOMContentLoaded', () => {
   setLang(savedLang, false);
   initMotion();
   initControls();
-  loadGitHubStats();
 });
